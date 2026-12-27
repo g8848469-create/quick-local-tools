@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://quicklocaltools.com/sitemap-index.xml
+Sitemap: https://quick-local-tools.pages.dev/sitemap-index.xml

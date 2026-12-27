@@ -2,7 +2,7 @@ import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
 export default defineConfig({
-  site: 'https://quicklocaltools.com',
+  site: 'https://quick-local-tools.pages.dev',
   output: 'static',
   integrations: [sitemap()],
   build: {

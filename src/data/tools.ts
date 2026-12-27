@@ -26,7 +26,7 @@ export interface ToolItem {
 
 export const SITE = {
   name: 'QuickLocalTools',
-  url: 'https://quicklocaltools.com',
+  url: 'https://quick-local-tools.pages.dev',
   email: 'quicklocaltools@gmail.com',
   description:
     'Fast, free, 100% client-side browser tools. Compress & resize images, convert WebP/HEIC, merge & split PDFs, crop circle PFPs, check Shorts safe zones, and count social captions — zero uploads.',
