@@ -1,0 +1,25 @@
+---
+import { TOOLS } from '../data/tools';
+
+interface Props {
+  excludeSlug: string;
+}
+
+const { excludeSlug } = Astro.props;
+const related = TOOLS.filter((t) => t.slug !== excludeSlug).slice(0, 3);
+---
+
+<section class="related-tools" aria-label="More free local tools">
+  <h2 style="font-size: 1.2rem; font-weight: 700;">More free browser tools</h2>
+  <div class="related-grid">
+    {related.map((tool) => (
+      <a href={tool.href} class="card related-card">
+        <span class:list={['pill', `pill-${tool.accent}`]} style="width: fit-content;">
+          {tool.category}
+        </span>
+        <strong>{tool.title}</strong>
+        <span>{tool.tagline}</span>
+      </a>
+    ))}
+  </div>
+</section>

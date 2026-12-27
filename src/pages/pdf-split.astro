@@ -1,0 +1,523 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ToolPageHeader from '../components/ToolPageHeader.astro';
+import AdSlot from '../components/AdSlot.astro';
+import SeoFaq from '../components/SeoFaq.astro';
+import RelatedTools from '../components/RelatedTools.astro';
+
+const steps = [
+  {
+    title: 'Upload your PDF document',
+    text: 'Drop any unencrypted PDF file into the drop zone. Its filename, file size, and total page count appear right away.',
+  },
+  {
+    title: 'Choose Extract or Split mode',
+    text: 'Extract specific pages/ranges (like 1-3, 5, 8-10) into one PDF, or split every single page into individual PDFs packed into a ZIP.',
+  },
+  {
+    title: 'Preview selected pages',
+    text: 'Verify how many pages will be extracted or exported before generating your file.',
+  },
+  {
+    title: 'Download privately',
+    text: 'Click the button to generate and download your extracted PDF or ZIP archive — everything stays 100% inside your browser.',
+  },
+];
+
+const faqs = [
+  {
+    q: 'Are my PDF files uploaded anywhere?',
+    a: 'No. Both pdf-lib and JSZip are dynamically loaded inside your browser tab when needed. Your PDF is read, split, zipped, and downloaded strictly on your device.',
+  },
+  {
+    q: 'How do I format page ranges?',
+    a: 'Use commas to separate individual pages and dashes for ranges — for example: 1-3, 5, 8-10. You can also repeat or reorder pages if you want them arranged differently.',
+  },
+  {
+    q: 'Can I split every page into separate PDFs at once?',
+    a: 'Yes. Switch to “Split Every Page (ZIP)” mode and every page becomes its own cleanly numbered PDF inside a single downloadable ZIP file.',
+  },
+  {
+    q: 'Does extracting preserve fonts, formatting, and sharpness?',
+    a: 'Yes. Pages are copied directly as native PDF page objects using pdf-lib rather than converted to images, so selectable text and crisp vector lines remain intact.',
+  },
+  {
+    q: 'What if my PDF is password-protected?',
+    a: 'Password-protected PDFs cannot be split until unlocked. Remove the password using your OS PDF viewer first, then drop the unlocked copy here.',
+  },
+];
+---
+
+<BaseLayout
+  title="Private PDF Splitter & Page Extractor — Ranges & ZIP"
+  description="Split PDF pages or extract custom page ranges (e.g. 1-3, 5, 8-10) right in your browser using pdf-lib and JSZip. Download one PDF or a ZIP of separate pages — zero uploads."
+  canonicalPath="/pdf-split"
+  keywords={[
+    'split pdf in browser',
+    'extract pdf pages no upload',
+    'private pdf splitter',
+    'split pdf into zip',
+    'pdf page extractor',
+  ]}
+>
+  <div class="container">
+    <ToolPageHeader
+      title="Private PDF Splitter & Extractor"
+      subtitle="Extract specific page ranges (like 1-3, 5, 8-10) into a single PDF — or split every page into separate PDFs bundled in one ZIP file — 100% locally."
+      badge="Ranges & ZIP"
+      badgeColor="indigo"
+      breadcrumbLabel="PDF Splitter"
+    />
+
+    <section class="card card-pad" aria-label="Private PDF Splitter tool">
+      <div id="ps-dropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload PDF file to split">
+        <input id="ps-input" class="dropzone-input" type="file" accept="application/pdf,.pdf" />
+        <div class="dropzone-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <path d="M14 2v6h6" />
+            <path d="M4 14h16" stroke-dasharray="3 2" />
+          </svg>
+        </div>
+        <p class="dropzone-title">Drop a PDF file here to split or extract pages</p>
+        <p class="dropzone-sub">pdf-lib &amp; JSZip load lazily · Zero bytes leave your device</p>
+        <div class="dropzone-actions">
+          <span class="btn btn-primary btn-sm">Choose PDF</span>
+        </div>
+      </div>
+
+      <div id="ps-loading" class="alert mt-3 hidden">Reading PDF locally…</div>
+      <div id="ps-error" class="alert alert-error mt-3 hidden"></div>
+
+      <div id="ps-workspace" class="hidden">
+        <div class="ps-file-bar">
+          <div style="min-width:0;">
+            <strong id="ps-name" class="ps-file-name"></strong>
+            <div id="ps-meta" class="muted" style="font-size:0.84rem;"></div>
+          </div>
+          <button type="button" id="ps-change-btn" class="btn btn-secondary btn-sm">Change PDF</button>
+        </div>
+
+        <div class="mode-tabs mt-4" role="tablist" aria-label="Split mode">
+          <button type="button" class="mode-btn active" role="tab" aria-selected="true" data-mode="extract">
+            Extract Page Ranges
+            <span class="mode-sub">Single PDF output</span>
+          </button>
+          <button type="button" class="mode-btn" role="tab" aria-selected="false" data-mode="all">
+            Split Every Page
+            <span class="mode-sub">Separate PDFs in ZIP</span>
+          </button>
+        </div>
+
+        <div id="ps-extract-panel" class="mt-4">
+          <label for="ps-ranges" class="control-label">Pages to extract (e.g. 1-3, 5, 8-10)</label>
+          <input
+            id="ps-ranges"
+            type="text"
+            class="input"
+            placeholder="1-3, 5"
+          />
+          <div class="range-helpers mt-2">
+            <button type="button" class="chip-btn" id="ps-pick-first">First half</button>
+            <button type="button" class="chip-btn" id="ps-pick-second">Second half</button>
+            <button type="button" class="chip-btn" id="ps-pick-odd">Odd pages</button>
+            <button type="button" class="chip-btn" id="ps-pick-even">Even pages</button>
+          </div>
+          <p id="ps-range-status" class="ps-range-status mt-2"></p>
+        </div>
+
+        <div id="ps-all-panel" class="alert mt-4 hidden">
+          Every page will be exported as its own PDF file (e.g. <code>page-01.pdf</code>,{' '}
+          <code>page-02.pdf</code>…) and bundled into a single ZIP download.
+        </div>
+
+        <div id="ps-progress-wrap" class="mt-4 hidden">
+          <div class="muted mb-2" id="ps-progress-label" style="font-size:0.84rem;">Processing…</div>
+          <div class="progress-track">
+            <div class="progress-fill" id="ps-progress-bar" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="ps-export-bar mt-4">
+          <button type="button" id="ps-run-btn" class="btn btn-primary btn-lg">
+            Extract Pages &amp; Download PDF
+          </button>
+        </div>
+
+        <div id="ps-result" class="alert alert-success mt-3 hidden"></div>
+      </div>
+    </section>
+
+    <AdSlot variant="leaderboard" label="Below-Tool Banner" slotId="PDFSPLIT-MID-BANNER" />
+
+    <SeoFaq
+      toolName="Private PDF Splitter & Extractor"
+      howToTitle="How to split a PDF or extract specific pages privately"
+      steps={steps}
+      faqs={faqs}
+    />
+
+    <RelatedTools excludeSlug="pdf-split" />
+  </div>
+</BaseLayout>
+
+<style>
+  .ps-file-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface-muted);
+  }
+
+  .ps-file-name {
+    display: block;
+    font-size: 0.98rem;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 60ch;
+  }
+
+  .mode-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    background: var(--bg-subtle);
+    padding: 4px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+  }
+
+  @media (max-width: 520px) {
+    .mode-tabs {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .mode-btn {
+    border: 0;
+    background: transparent;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    text-align: left;
+  }
+
+  .mode-sub {
+    font-size: 0.76rem;
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+
+  .mode-btn.active {
+    background: var(--surface);
+    color: var(--primary);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .range-helpers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .ps-range-status {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+  }
+
+  .ps-export-bar {
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: flex-start;
+  }
+</style>
+
+<script>
+  let pdfLibMod: typeof import('pdf-lib') | null = null;
+  let sourceName = '';
+  let sourceSize = 0;
+  let sourceBytes: Uint8Array | null = null;
+  let totalPages = 0;
+  let mode: 'extract' | 'all' = 'extract';
+
+  const dropzone = document.getElementById('ps-dropzone') as HTMLDivElement;
+  const fileInput = document.getElementById('ps-input') as HTMLInputElement;
+  const loadingEl = document.getElementById('ps-loading') as HTMLDivElement;
+  const errorEl = document.getElementById('ps-error') as HTMLDivElement;
+  const workspace = document.getElementById('ps-workspace') as HTMLDivElement;
+  const nameEl = document.getElementById('ps-name') as HTMLElement;
+  const metaEl = document.getElementById('ps-meta') as HTMLElement;
+  const changeBtn = document.getElementById('ps-change-btn') as HTMLButtonElement;
+
+  const modeBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-mode]'));
+  const extractPanel = document.getElementById('ps-extract-panel') as HTMLDivElement;
+  const allPanel = document.getElementById('ps-all-panel') as HTMLDivElement;
+  const rangesInput = document.getElementById('ps-ranges') as HTMLInputElement;
+  const rangeStatus = document.getElementById('ps-range-status') as HTMLElement;
+
+  const progressWrap = document.getElementById('ps-progress-wrap') as HTMLDivElement;
+  const progressLabel = document.getElementById('ps-progress-label') as HTMLElement;
+  const progressBar = document.getElementById('ps-progress-bar') as HTMLDivElement;
+  const runBtn = document.getElementById('ps-run-btn') as HTMLButtonElement;
+  const resultEl = document.getElementById('ps-result') as HTMLDivElement;
+
+  const toast = (m: string) =>
+    (window as unknown as { qltToast: (msg: string) => void }).qltToast(m);
+
+  function formatBytes(b: number): string {
+    if (b < 1024) return `${b} B`;
+    if (b < 1024 * 1024) return `${(b / 1024).toFixed(1)} KB`;
+    return `${(b / (1024 * 1024)).toFixed(2)} MB`;
+  }
+
+  async function getPdfLib() {
+    if (pdfLibMod) return pdfLibMod;
+    pdfLibMod = await import('pdf-lib');
+    return pdfLibMod;
+  }
+
+  function parseRanges(input: string, maxPage: number): { pages: number[]; error?: string } {
+    const cleaned = input.trim();
+    if (!cleaned) return { pages: [], error: 'Enter at least one page or range (e.g. 1-3, 5).' };
+
+    const pages: number[] = [];
+    const tokens = cleaned.split(',').map((t) => t.trim()).filter(Boolean);
+    for (const token of tokens) {
+      const m = token.match(/^(\d+)(?:\s*-\s*(\d+))?$/);
+      if (!m) return { pages: [], error: `Invalid range syntax: "${token}". Use format like 1-3, 5.` };
+      const start = parseInt(m[1], 10);
+      const end = m[2] ? parseInt(m[2], 10) : start;
+      if (start < 1 || end < 1 || start > maxPage || end > maxPage) {
+        return { pages: [], error: `Page out of bounds in "${token}". This PDF has ${maxPage} page${maxPage !== 1 ? 's' : ''}.` };
+      }
+      if (start <= end) {
+        for (let p = start; p <= end; p++) pages.push(p - 1);
+      } else {
+        for (let p = start; p >= end; p--) pages.push(p - 1);
+      }
+    }
+    return { pages };
+  }
+
+  function updateRangePreview() {
+    if (!totalPages) return;
+    const { pages, error } = parseRanges(rangesInput.value, totalPages);
+    if (error) {
+      rangeStatus.textContent = error;
+      rangeStatus.style.color = 'var(--danger)';
+      return;
+    }
+    const labels = pages.slice(0, 18).map((p) => p + 1).join(', ');
+    const more = pages.length > 18 ? ', …' : '';
+    rangeStatus.textContent = `Will extract ${pages.length} page${pages.length !== 1 ? 's' : ''}: ${labels}${more}`;
+    rangeStatus.style.color = 'var(--emerald)';
+  }
+
+  function syncMode() {
+    modeBtns.forEach((b) => {
+      const act = b.dataset.mode === mode;
+      b.classList.toggle('active', act);
+      b.setAttribute('aria-selected', String(act));
+    });
+    extractPanel.classList.toggle('hidden', mode !== 'extract');
+    allPanel.classList.toggle('hidden', mode !== 'all');
+    runBtn.textContent =
+      mode === 'extract' ? 'Extract Pages & Download PDF' : `Split All ${totalPages} Pages (ZIP)`;
+    resultEl.classList.add('hidden');
+  }
+
+  async function loadPdf(file: File | undefined) {
+    if (!file || (file.type !== 'application/pdf' && !/\.pdf$/i.test(file.name))) {
+      toast('Please upload a PDF file.');
+      return;
+    }
+    errorEl.classList.add('hidden');
+    resultEl.classList.add('hidden');
+    loadingEl.classList.remove('hidden');
+
+    try {
+      const { PDFDocument } = await getPdfLib();
+      const buf = await file.arrayBuffer();
+      const bytes = new Uint8Array(buf);
+      const doc = await PDFDocument.load(bytes);
+
+      sourceName = file.name;
+      sourceSize = file.size;
+      sourceBytes = bytes;
+      totalPages = doc.getPageCount();
+
+      nameEl.textContent = sourceName;
+      metaEl.textContent = `${totalPages} page${totalPages !== 1 ? 's' : ''} · ${formatBytes(sourceSize)}`;
+      rangesInput.value = totalPages >= 3 ? `1-${Math.min(3, totalPages)}` : '1';
+      dropzone.classList.add('hidden');
+      workspace.classList.remove('hidden');
+      syncMode();
+      updateRangePreview();
+    } catch {
+      errorEl.textContent = `Could not read "${file.name}". It may be password-protected or corrupted.`;
+      errorEl.classList.remove('hidden');
+    } finally {
+      loadingEl.classList.add('hidden');
+    }
+  }
+
+  async function runSplit() {
+    if (!sourceBytes || !totalPages) return;
+    errorEl.classList.add('hidden');
+    resultEl.classList.add('hidden');
+    const base = sourceName.replace(/\.pdf$/i, '');
+
+    runBtn.disabled = true;
+    progressWrap.classList.remove('hidden');
+    progressBar.style.width = '5%';
+
+    try {
+      const { PDFDocument } = await getPdfLib();
+      const src = await PDFDocument.load(sourceBytes);
+
+      if (mode === 'extract') {
+        const { pages, error } = parseRanges(rangesInput.value, totalPages);
+        if (error || pages.length === 0) {
+          throw new Error(error || 'No valid pages selected.');
+        }
+        progressLabel.textContent = `Extracting ${pages.length} page${pages.length !== 1 ? 's' : ''}…`;
+        progressBar.style.width = '45%';
+
+        const outDoc = await PDFDocument.create();
+        const copied = await outDoc.copyPages(src, pages);
+        copied.forEach((p) => outDoc.addPage(p));
+        const outBytes = await outDoc.save();
+        progressBar.style.width = '100%';
+
+        const blob = new Blob([new Uint8Array(outBytes)], { type: 'application/pdf' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${base}-extracted.pdf`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+
+        resultEl.textContent = `Extracted ${pages.length} page${pages.length !== 1 ? 's' : ''} (${formatBytes(blob.size)}) and started download!`;
+        resultEl.classList.remove('hidden');
+        toast('Extracted PDF downloaded!');
+      } else {
+        progressLabel.textContent = 'Loading ZIP packer…';
+        const JSZipMod = await import('jszip');
+        const JSZip = JSZipMod.default || JSZipMod;
+        const zip = new JSZip();
+        const pad = String(totalPages).length;
+
+        for (let i = 0; i < totalPages; i++) {
+          const single = await PDFDocument.create();
+          const [p] = await single.copyPages(src, [i]);
+          single.addPage(p);
+          const bytes = await single.save();
+          const num = String(i + 1).padStart(pad, '0');
+          zip.file(`${base}-page-${num}.pdf`, bytes);
+
+          const pct = Math.round(((i + 1) / totalPages) * 80);
+          progressBar.style.width = `${pct}%`;
+          progressLabel.textContent = `Splitting page ${i + 1} of ${totalPages}…`;
+        }
+
+        progressLabel.textContent = 'Packaging ZIP archive…';
+        const zipBlob = await zip.generateAsync({ type: 'blob' });
+        progressBar.style.width = '100%';
+
+        const url = URL.createObjectURL(zipBlob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${base}-split-pages.zip`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+
+        resultEl.textContent = `Split all ${totalPages} pages into ${formatBytes(zipBlob.size)} ZIP and started download!`;
+        resultEl.classList.remove('hidden');
+        toast('ZIP downloaded!');
+      }
+    } catch (err) {
+      errorEl.textContent = err instanceof Error ? err.message : 'Split failed.';
+      errorEl.classList.remove('hidden');
+    } finally {
+      runBtn.disabled = false;
+      setTimeout(() => progressWrap.classList.add('hidden'), 600);
+    }
+  }
+
+  modeBtns.forEach((b) =>
+    b.addEventListener('click', () => {
+      mode = (b.dataset.mode as 'extract' | 'all') || 'extract';
+      syncMode();
+    })
+  );
+
+  rangesInput.addEventListener('input', updateRangePreview);
+
+  document.getElementById('ps-pick-first')?.addEventListener('click', () => {
+    const mid = Math.max(1, Math.ceil(totalPages / 2));
+    rangesInput.value = mid === 1 ? '1' : `1-${mid}`;
+    updateRangePreview();
+  });
+  document.getElementById('ps-pick-second')?.addEventListener('click', () => {
+    const start = Math.min(totalPages, Math.ceil(totalPages / 2) + 1);
+    rangesInput.value = start === totalPages ? `${totalPages}` : `${start}-${totalPages}`;
+    updateRangePreview();
+  });
+  document.getElementById('ps-pick-odd')?.addEventListener('click', () => {
+    const arr = [];
+    for (let i = 1; i <= totalPages; i += 2) arr.push(i);
+    rangesInput.value = arr.join(', ');
+    updateRangePreview();
+  });
+  document.getElementById('ps-pick-even')?.addEventListener('click', () => {
+    const arr = [];
+    for (let i = 2; i <= totalPages; i += 2) arr.push(i);
+    rangesInput.value = arr.length ? arr.join(', ') : '1';
+    updateRangePreview();
+  });
+
+  runBtn.addEventListener('click', runSplit);
+  changeBtn.addEventListener('click', () => {
+    sourceBytes = null;
+    totalPages = 0;
+    workspace.classList.add('hidden');
+    dropzone.classList.remove('hidden');
+    fileInput.value = '';
+    errorEl.classList.add('hidden');
+    resultEl.classList.add('hidden');
+  });
+
+  dropzone.addEventListener('click', () => fileInput.click());
+  dropzone.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInput.click(); }
+  });
+  fileInput.addEventListener('change', () => {
+    loadPdf(fileInput.files?.[0]);
+    fileInput.value = '';
+  });
+  ['dragenter', 'dragover'].forEach((evt) => {
+    dropzone.addEventListener(evt, (e) => { e.preventDefault(); dropzone.classList.add('dragover'); });
+  });
+  ['dragleave', 'drop'].forEach((evt) => {
+    dropzone.addEventListener(evt, (e) => { e.preventDefault(); dropzone.classList.remove('dragover'); });
+  });
+  dropzone.addEventListener('drop', (e) => loadPdf(e.dataTransfer?.files?.[0]));
+</script>

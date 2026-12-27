@@ -1,0 +1,21 @@
+{
+  "name": "quick-local-tools",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.3.0",
+    "astro": "^5.7.0",
+    "browser-image-compression": "^2.0.2",
+    "heic2any": "^0.0.4",
+    "jszip": "^3.10.2",
+    "pdf-lib": "^1.17.1"
+  }
+}

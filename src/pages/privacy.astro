@@ -1,0 +1,86 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../data/tools';
+
+const updatedDate = 'December 27, 2026';
+---
+
+<BaseLayout
+  title="Privacy Policy"
+  description={`Privacy Policy for ${SITE.name}. Your files are processed locally in your browser and are never uploaded to our servers.`}
+  canonicalPath="/privacy"
+>
+  <article class="prose-page">
+    <div class="container container-prose">
+      <div class="prose-header">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="/">Home</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">Privacy Policy</span>
+        </nav>
+        <h1>Privacy Policy</h1>
+        <p>Last updated: {updatedDate}</p>
+      </div>
+
+      <div class="alert alert-success mb-4">
+        <strong>Short version:</strong> QuickLocalTools processes all images directly inside your
+        browser. Your files never leave your device and are never uploaded, stored, or viewed by us.
+      </div>
+
+      <div class="prose">
+        <h2>1. Files &amp; Media You Process</h2>
+        <p>
+          When you select or drag-and-drop an image into the Discord Image Compressor, WebP to PNG /
+          JPG Converter, or Shorts Safe-Zone Previewer, all reading, compression, conversion, and
+          exporting occur exclusively in your browser’s local memory using JavaScript, HTML5 Canvas,
+          and Web Workers. We do not receive, transmit, store, or back up your files.
+        </p>
+
+        <h2>2. Local Storage &amp; Preferences</h2>
+        <p>
+          We store a single non-identifying preference in your browser’s <code>localStorage</code>{' '}
+          (<code>qlt-theme</code>) strictly to remember whether you prefer light or dark mode. You
+          can clear this at any time in your browser settings.
+        </p>
+
+        <h2>3. Advertising &amp; Third-Party Services</h2>
+        <p>
+          QuickLocalTools reserves clearly labeled placeholder spaces to support the site with
+          advertising in the future (such as Google AdSense or direct sponsorships). If third-party
+          advertising is enabled, those providers may use cookies or similar technologies to serve
+          and measure ads according to their own privacy policies. Where required by law (for
+          example, under GDPR or CCPA/CPRA), consent controls will be presented before non-essential
+          cookies are set.
+        </p>
+
+        <h2>4. Analytics</h2>
+        <p>
+          Currently, this site does not run invasive cross-site tracking or collect personal profile
+          data. If aggregate, privacy-respecting pageview analytics are added later, this policy will
+          be updated to reflect the specific provider and data collected.
+        </p>
+
+        <h2>5. Hosting &amp; Server Logs</h2>
+        <p>
+          Because QuickLocalTools is a static website, standard HTTP requests for HTML, CSS, and
+          JavaScript assets are handled by our hosting provider, which may temporarily record basic
+          technical logs (such as IP address, browser type, and timestamp) strictly for security and
+          reliability.
+        </p>
+
+        <h2>6. External Links</h2>
+        <p>
+          Our site may occasionally link to third-party resources (such as official platform
+          documentation). We are not responsible for the privacy practices or content of external
+          websites.
+        </p>
+
+        <h2>7. Contact</h2>
+        <p>
+          Questions about this Privacy Policy? Visit our <a href="/contact">Contact page</a> or
+          email <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.
+        </p>
+      </div>
+    </div>
+  </article>
+</BaseLayout>

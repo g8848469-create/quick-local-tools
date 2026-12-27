@@ -1,0 +1,652 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ToolPageHeader from '../components/ToolPageHeader.astro';
+import AdSlot from '../components/AdSlot.astro';
+import SeoFaq from '../components/SeoFaq.astro';
+import RelatedTools from '../components/RelatedTools.astro';
+
+const steps = [
+  {
+    title: 'Choose PNG or JPG output',
+    text: 'Select PNG to preserve transparency and lossless sharpness, or JPG for smaller file sizes with an adjustable quality slider and background fill color.',
+  },
+  {
+    title: 'Drop your WebP files',
+    text: 'Drag and drop one or many WebP images (PNG/JPG also supported). Conversion happens instantaneously inside your browser using HTML5 Canvas.',
+  },
+  {
+    title: 'Preview transparency & size',
+    text: 'Each converted image appears on a checkerboard preview so you can verify transparent areas, dimensions, and final file size.',
+  },
+  {
+    title: 'Download one or all files',
+    text: 'Save individual converted images, copy a PNG to your clipboard, or tap Download All to grab your entire batch.',
+  },
+];
+
+const faqs = [
+  {
+    q: 'Does converting WebP to PNG preserve transparency?',
+    a: 'Yes. PNG fully supports alpha transparency. Any transparent pixels in your WebP image remain transparent in the downloaded PNG file.',
+  },
+  {
+    q: 'What happens to transparency when I convert WebP to JPG?',
+    a: 'The JPG format does not support transparency. When JPG is selected, you can choose a background fill color (White, Black, or any custom color) to cleanly replace transparent pixels.',
+  },
+  {
+    q: 'Are my WebP images uploaded anywhere?',
+    a: 'No. Conversion runs 100% locally in your browser using the HTML5 Canvas API. Nothing leaves your device, so it’s safe for private screenshots, graphics, and client work.',
+  },
+  {
+    q: 'Can I batch convert multiple WebP images at once?',
+    a: 'Yes. Select or drop as many WebP files as you like and they convert in seconds. Use the “Download All” button to save them one after another without a ZIP tool.',
+  },
+  {
+    q: 'Why is my PNG file larger than the original WebP?',
+    a: 'WebP uses modern compression, while PNG is a lossless format designed for maximum compatibility and crisp edges. If you need a smaller file size instead of lossless quality, switch the output format to JPG.',
+  },
+];
+---
+
+<BaseLayout
+  title="WebP to PNG & JPG Converter — Instant, Batch, No Uploads"
+  description="Convert WebP images to PNG (with transparency) or JPG instantly inside your browser. Batch support, quality slider, resize options, and zero file uploads."
+  canonicalPath="/webp-to-png"
+  keywords={[
+    'webp to png',
+    'webp to jpg converter',
+    'batch webp to png',
+    'convert webp in browser',
+    'no upload webp converter',
+  ]}
+>
+  <div class="container">
+    <ToolPageHeader
+      title="WebP to PNG / JPG Converter"
+      subtitle="Instant batch WebP conversion right in your browser. Preserve alpha transparency with PNG or get smaller files with JPG quality controls — zero uploads."
+      badge="Batch Ready"
+      badgeColor="emerald"
+      breadcrumbLabel="WebP to PNG Converter"
+    />
+
+    <section class="card card-pad" aria-label="WebP to PNG converter tool">
+      <div class="conv-controls">
+        <div>
+          <span class="control-label">Output format</span>
+          <div class="segmented" role="group" aria-label="Output format">
+            <button type="button" class="chip-btn active" data-fmt="image/png">
+              PNG (Lossless · Alpha)
+            </button>
+            <button type="button" class="chip-btn" data-fmt="image/jpeg">
+              JPG (Smaller Size)
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label for="scale-select" class="control-label">Scale</label>
+          <select id="scale-select" class="select">
+            <option value="1">100% (Original)</option>
+            <option value="0.75">75%</option>
+            <option value="0.5">50%</option>
+            <option value="0.25">25%</option>
+          </select>
+        </div>
+
+        <div id="jpg-quality-wrap" class="hidden">
+          <label for="jpg-quality" class="control-label">
+            JPG Quality: <strong id="jpg-quality-val">92%</strong>
+          </label>
+          <input id="jpg-quality" type="range" class="range" min="10" max="100" value="92" />
+        </div>
+
+        <div id="jpg-bg-wrap" class="hidden">
+          <label for="jpg-bg" class="control-label">Transparent fill</label>
+          <div class="bg-picker-row">
+            <button type="button" class="swatch-btn active" data-bg="#ffffff" title="White" style="background: #ffffff;"></button>
+            <button type="button" class="swatch-btn" data-bg="#000000" title="Black" style="background: #000000;"></button>
+            <input id="jpg-bg" type="color" value="#ffffff" aria-label="Custom background color" class="color-input" />
+          </div>
+        </div>
+      </div>
+
+      <div id="conv-dropzone" class="dropzone mt-4" tabindex="0" role="button" aria-label="Upload WebP images to convert">
+        <input
+          id="conv-input"
+          class="dropzone-input"
+          type="file"
+          accept="image/webp,image/png,image/jpeg,image/avif,.webp"
+          multiple
+        />
+        <div class="dropzone-icon" aria-hidden="true" style="color: var(--emerald);">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m16 3 4 4-4 4" />
+            <path d="M20 7H4" />
+            <path d="m8 21-4-4 4-4" />
+            <path d="M4 17h16" />
+          </svg>
+        </div>
+        <p class="dropzone-title">Drop WebP images here to convert</p>
+        <p class="dropzone-sub">Batch supported · PNG, JPG, and AVIF files also accepted</p>
+        <div class="dropzone-actions">
+          <span class="btn btn-primary btn-sm">Choose WebP Files</span>
+        </div>
+      </div>
+
+      <div id="conv-toolbar" class="results-toolbar hidden">
+        <div id="conv-summary" class="toolbar-summary"></div>
+        <div class="toolbar-actions">
+          <button type="button" id="conv-reconvert" class="btn btn-secondary btn-sm">
+            Apply settings to all
+          </button>
+          <button type="button" id="conv-download-all" class="btn btn-primary btn-sm">
+            Download All
+          </button>
+          <button type="button" id="conv-clear" class="btn btn-danger-ghost btn-sm">
+            Clear
+          </button>
+        </div>
+      </div>
+
+      <div id="conv-grid" class="conv-grid" aria-live="polite"></div>
+    </section>
+
+    <AdSlot variant="leaderboard" label="Below-Tool Banner" slotId="WEBP-MID-BANNER" />
+
+    <SeoFaq
+      toolName="WebP to PNG / JPG Converter"
+      howToTitle="How to convert WebP to PNG or JPG in your browser"
+      steps={steps}
+      faqs={faqs}
+    />
+
+    <RelatedTools excludeSlug="webp-to-png" />
+  </div>
+</BaseLayout>
+
+<style>
+  .conv-controls {
+    display: grid;
+    grid-template-columns: auto 150px 1fr auto;
+    gap: 18px;
+    align-items: end;
+  }
+
+  @media (max-width: 860px) {
+    .conv-controls {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .conv-controls {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .bg-picker-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 38px;
+  }
+
+  .swatch-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    border: 2px solid var(--border-strong);
+    padding: 0;
+  }
+
+  .swatch-btn.active {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px var(--primary-soft);
+  }
+
+  .color-input {
+    width: 34px;
+    height: 28px;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .results-toolbar {
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .toolbar-summary {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+
+  .toolbar-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .conv-grid {
+    margin-top: 18px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+  }
+
+  :global(.conv-card) {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface-muted);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  :global(.conv-preview) {
+    height: 170px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  :global(.conv-preview img) {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    border-radius: 4px;
+  }
+
+  :global(.conv-body) {
+    padding: 12px 14px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+  }
+
+  :global(.conv-filename) {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  :global(.conv-meta) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+  }
+
+  :global(.conv-actions) {
+    margin-top: auto;
+    padding-top: 6px;
+    display: flex;
+    gap: 6px;
+  }
+
+  :global(.conv-actions .btn-primary) {
+    flex: 1;
+  }
+</style>
+
+<script>
+  interface ConvItem {
+    id: string;
+    file: File;
+    outBlob: Blob | null;
+    outUrl: string | null;
+    outMime: string;
+    w: number;
+    h: number;
+    error?: string;
+  }
+
+  let outputMime = 'image/png';
+  const items: ConvItem[] = [];
+
+  const fmtBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-fmt]'));
+  const scaleSelect = document.getElementById('scale-select') as HTMLSelectElement;
+  const jpgQualityWrap = document.getElementById('jpg-quality-wrap') as HTMLDivElement;
+  const jpgQuality = document.getElementById('jpg-quality') as HTMLInputElement;
+  const jpgQualityVal = document.getElementById('jpg-quality-val') as HTMLElement;
+  const jpgBgWrap = document.getElementById('jpg-bg-wrap') as HTMLDivElement;
+  const jpgBgInput = document.getElementById('jpg-bg') as HTMLInputElement;
+  const swatchBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-bg]'));
+
+  const dropzone = document.getElementById('conv-dropzone') as HTMLDivElement;
+  const fileInput = document.getElementById('conv-input') as HTMLInputElement;
+  const toolbar = document.getElementById('conv-toolbar') as HTMLDivElement;
+  const summaryEl = document.getElementById('conv-summary') as HTMLDivElement;
+  const gridEl = document.getElementById('conv-grid') as HTMLDivElement;
+  const reconvertBtn = document.getElementById('conv-reconvert') as HTMLButtonElement;
+  const downloadAllBtn = document.getElementById('conv-download-all') as HTMLButtonElement;
+  const clearBtn = document.getElementById('conv-clear') as HTMLButtonElement;
+
+  function formatBytes(bytes: number): string {
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+  }
+
+  function escapeHtml(str: string): string {
+    return str.replace(/[&<>"']/g, (c) =>
+      ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] || c)
+    );
+  }
+
+  function syncJpgControls() {
+    const isJpg = outputMime === 'image/jpeg';
+    jpgQualityWrap.classList.toggle('hidden', !isJpg);
+    jpgBgWrap.classList.toggle('hidden', !isJpg);
+  }
+
+  fmtBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      outputMime = btn.dataset.fmt || 'image/png';
+      fmtBtns.forEach((b) => b.classList.toggle('active', b === btn));
+      syncJpgControls();
+    });
+  });
+
+  jpgQuality.addEventListener('input', () => {
+    jpgQualityVal.textContent = `${jpgQuality.value}%`;
+  });
+
+  swatchBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const hex = btn.dataset.bg || '#ffffff';
+      jpgBgInput.value = hex;
+      swatchBtns.forEach((b) => b.classList.toggle('active', b === btn));
+    });
+  });
+
+  jpgBgInput.addEventListener('input', () => {
+    swatchBtns.forEach((b) =>
+      b.classList.toggle('active', (b.dataset.bg || '').toLowerCase() === jpgBgInput.value.toLowerCase())
+    );
+  });
+
+  function renderSummary() {
+    if (items.length === 0) {
+      toolbar.classList.add('hidden');
+      return;
+    }
+    toolbar.classList.remove('hidden');
+    const ready = items.filter((i) => i.outBlob).length;
+    const ext = outputMime === 'image/jpeg' ? 'JPG' : 'PNG';
+    summaryEl.textContent = `${ready} of ${items.length} converted · Ready to download as ${ext}`;
+  }
+
+  async function decodeImage(file: File): Promise<{ width: number; height: number; draw: (ctx: CanvasRenderingContext2D, w: number, h: number) => void }> {
+    if ('createImageBitmap' in window) {
+      try {
+        const bitmap = await createImageBitmap(file);
+        return {
+          width: bitmap.width,
+          height: bitmap.height,
+          draw: (ctx, w, h) => {
+            ctx.drawImage(bitmap, 0, 0, w, h);
+            bitmap.close();
+          },
+        };
+      } catch {
+        // fallback to Image element below
+      }
+    }
+    const url = URL.createObjectURL(file);
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => {
+        resolve({
+          width: img.naturalWidth,
+          height: img.naturalHeight,
+          draw: (ctx, w, h) => {
+            ctx.drawImage(img, 0, 0, w, h);
+            URL.revokeObjectURL(url);
+          },
+        });
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        reject(new Error('Could not decode this image file.'));
+      };
+      img.src = url;
+    });
+  }
+
+  async function convertOne(item: ConvItem) {
+    if (item.outUrl) {
+      URL.revokeObjectURL(item.outUrl);
+      item.outUrl = null;
+    }
+    item.outBlob = null;
+    item.error = undefined;
+    item.outMime = outputMime;
+
+    try {
+      const decoded = await decodeImage(item.file);
+      const scale = parseFloat(scaleSelect.value) || 1;
+      const w = Math.max(1, Math.round(decoded.width * scale));
+      const h = Math.max(1, Math.round(decoded.height * scale));
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) throw new Error('Canvas 2D context unavailable.');
+
+      if (outputMime === 'image/jpeg') {
+        ctx.fillStyle = jpgBgInput.value || '#ffffff';
+        ctx.fillRect(0, 0, w, h);
+      }
+
+      decoded.draw(ctx, w, h);
+      const quality = outputMime === 'image/jpeg' ? parseInt(jpgQuality.value, 10) / 100 : undefined;
+      const blob = await new Promise<Blob>((resolve, reject) =>
+        canvas.toBlob(
+          (b) => (b ? resolve(b) : reject(new Error('Conversion failed.'))),
+          outputMime,
+          quality
+        )
+      );
+
+      item.outBlob = blob;
+      item.outUrl = URL.createObjectURL(blob);
+      item.w = w;
+      item.h = h;
+    } catch (err) {
+      item.error = err instanceof Error ? err.message : 'Conversion failed.';
+    }
+    renderCard(item);
+    renderSummary();
+  }
+
+  function renderCard(item: ConvItem) {
+    let card = document.getElementById(`conv-card-${item.id}`);
+    if (!card) {
+      card = document.createElement('div');
+      card.id = `conv-card-${item.id}`;
+      card.className = 'conv-card';
+      gridEl.prepend(card);
+    }
+
+    if (item.error || !item.outBlob || !item.outUrl) {
+      card.innerHTML = `
+        <div class="conv-body">
+          <div class="conv-filename">${escapeHtml(item.file.name)}</div>
+          <div class="alert alert-error" style="padding: 8px 10px;">${escapeHtml(item.error || 'Converting…')}</div>
+          <button type="button" class="btn btn-ghost btn-sm" data-remove="${item.id}">Remove</button>
+        </div>
+      `;
+      card.querySelector('[data-remove]')?.addEventListener('click', () => removeItem(item.id));
+      return;
+    }
+
+    const extLabel = item.outMime === 'image/jpeg' ? 'JPG' : 'PNG';
+    card.innerHTML = `
+      <div class="conv-preview checker-bg">
+        <img src="${item.outUrl}" alt="Converted ${extLabel} preview of ${escapeHtml(item.file.name)}" />
+      </div>
+      <div class="conv-body">
+        <div class="conv-filename" title="${escapeHtml(item.file.name)}">${escapeHtml(item.file.name)}</div>
+        <div class="conv-meta">
+          <span class="pill pill-emerald">${extLabel}</span>
+          <span>${formatBytes(item.file.size)} → <strong>${formatBytes(item.outBlob.size)}</strong></span>
+          <span class="muted">${item.w}×${item.h}</span>
+        </div>
+        <div class="conv-actions">
+          <button type="button" class="btn btn-primary btn-sm" data-dl="${item.id}">Download ${extLabel}</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-copy="${item.id}" title="Copy PNG to clipboard">Copy</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-remove="${item.id}" aria-label="Remove">✕</button>
+        </div>
+      </div>
+    `;
+
+    card.querySelector('[data-dl]')?.addEventListener('click', () => downloadItem(item));
+    card.querySelector('[data-copy]')?.addEventListener('click', () => copyItem(item));
+    card.querySelector('[data-remove]')?.addEventListener('click', () => removeItem(item.id));
+  }
+
+  function downloadItem(item: ConvItem) {
+    if (!item.outUrl) return;
+    const base = item.file.name.replace(/\.[^.]+$/, '');
+    const ext = item.outMime === 'image/jpeg' ? 'jpg' : 'png';
+    const a = document.createElement('a');
+    a.href = item.outUrl;
+    a.download = `${base}.${ext}`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
+
+  async function copyItem(item: ConvItem) {
+    if (!item.outBlob) return;
+    try {
+      let pngBlob = item.outBlob;
+      if (item.outMime !== 'image/png') {
+        const bm = await createImageBitmap(item.outBlob);
+        const c = document.createElement('canvas');
+        c.width = bm.width;
+        c.height = bm.height;
+        const ctx = c.getContext('2d');
+        if (!ctx) throw new Error('Canvas unavailable');
+        ctx.drawImage(bm, 0, 0);
+        bm.close();
+        pngBlob = await new Promise<Blob>((res, rej) =>
+          c.toBlob((b) => (b ? res(b) : rej(new Error('Blob failed'))), 'image/png')
+        );
+      }
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': pngBlob })]);
+      (window as unknown as { qltToast: (m: string) => void }).qltToast('Copied image to clipboard!');
+    } catch {
+      (window as unknown as { qltToast: (m: string) => void }).qltToast('Copy failed in this browser — use Download.');
+    }
+  }
+
+  function removeItem(id: string) {
+    const idx = items.findIndex((i) => i.id === id);
+    if (idx === -1) return;
+    const item = items[idx];
+    if (item.outUrl) URL.revokeObjectURL(item.outUrl);
+    items.splice(idx, 1);
+    document.getElementById(`conv-card-${id}`)?.remove();
+    renderSummary();
+  }
+
+  async function handleFiles(fileList: FileList | null) {
+    if (!fileList || fileList.length === 0) return;
+    const valid = Array.from(fileList).filter((f) =>
+      f.type.startsWith('image/') || /\.(webp|png|jpe?g|avif)$/i.test(f.name)
+    );
+    if (valid.length === 0) {
+      (window as unknown as { qltToast: (m: string) => void }).qltToast('Please choose image files (WebP, PNG, JPG, or AVIF).');
+      return;
+    }
+
+    for (const file of valid) {
+      const item: ConvItem = {
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        file,
+        outBlob: null,
+        outUrl: null,
+        outMime: outputMime,
+        w: 0,
+        h: 0,
+      };
+      items.push(item);
+      await convertOne(item);
+    }
+  }
+
+  reconvertBtn.addEventListener('click', async () => {
+    for (const item of items) {
+      await convertOne(item);
+    }
+    (window as unknown as { qltToast: (m: string) => void }).qltToast('Updated all converted images!');
+  });
+
+  downloadAllBtn.addEventListener('click', async () => {
+    const ready = items.filter((i) => i.outUrl);
+    for (let i = 0; i < ready.length; i++) {
+      downloadItem(ready[i]);
+      if (i < ready.length - 1) {
+        await new Promise((r) => setTimeout(r, 220));
+      }
+    }
+  });
+
+  clearBtn.addEventListener('click', () => {
+    items.forEach((i) => {
+      if (i.outUrl) URL.revokeObjectURL(i.outUrl);
+    });
+    items.length = 0;
+    gridEl.innerHTML = '';
+    fileInput.value = '';
+    renderSummary();
+  });
+
+  dropzone.addEventListener('click', () => fileInput.click());
+  dropzone.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      fileInput.click();
+    }
+  });
+  fileInput.addEventListener('change', () => {
+    handleFiles(fileInput.files);
+    fileInput.value = '';
+  });
+
+  ['dragenter', 'dragover'].forEach((evt) => {
+    dropzone.addEventListener(evt, (e) => {
+      e.preventDefault();
+      dropzone.classList.add('dragover');
+    });
+  });
+  ['dragleave', 'drop'].forEach((evt) => {
+    dropzone.addEventListener(evt, (e) => {
+      e.preventDefault();
+      dropzone.classList.remove('dragover');
+    });
+  });
+  dropzone.addEventListener('drop', (e) => {
+    handleFiles(e.dataTransfer?.files || null);
+  });
+</script>

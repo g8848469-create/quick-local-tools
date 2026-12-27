@@ -1,0 +1,36 @@
+---
+interface Props {
+  variant?: 'leaderboard' | 'in-article' | 'rectangle';
+  label?: string;
+  slotId?: string;
+  compact?: boolean;
+}
+
+const {
+  variant = 'leaderboard',
+  label = 'Responsive Ad Slot',
+  slotId = 'AD-SLOT',
+  compact = false,
+} = Astro.props;
+
+const dims =
+  variant === 'leaderboard'
+    ? '728×90 desktop / 320×100 mobile'
+    : variant === 'rectangle'
+      ? '336×280 / 300×250'
+      : 'Responsive in-content banner';
+---
+
+<aside
+  class:list={['ad-slot', `ad-${variant}`, compact && 'ad-compact']}
+  aria-label="Advertisement placeholder"
+  data-ad-slot={slotId}
+>
+  <span class="ad-slot-label">Advertisement</span>
+  <div class="ad-slot-box">
+    <!-- Replace this placeholder with your AdSense / sponsor tag -->
+    <span>
+      <strong>{label}</strong> · {dims}
+    </span>
+  </div>
+</aside>

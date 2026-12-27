@@ -1,0 +1,94 @@
+---
+export interface HowToStep {
+  title: string;
+  text: string;
+}
+
+export interface FaqItem {
+  q: string;
+  a: string;
+}
+
+interface Props {
+  howToTitle: string;
+  howToSubtitle?: string;
+  steps: HowToStep[];
+  faqTitle?: string;
+  faqs: FaqItem[];
+  toolName: string;
+}
+
+const {
+  howToTitle,
+  howToSubtitle = 'Follow these quick steps — everything runs locally right in your browser.',
+  steps,
+  faqTitle = 'Frequently Asked Questions',
+  faqs,
+  toolName,
+} = Astro.props;
+
+const howToSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'HowTo',
+  name: howToTitle,
+  description: `Step-by-step guide to using ${toolName} on QuickLocalTools.`,
+  step: steps.map((s, idx) => ({
+    '@type': 'HowToStep',
+    position: idx + 1,
+    name: s.title,
+    text: s.text,
+  })),
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: item.a,
+    },
+  })),
+};
+---
+
+<section class="seo-section" aria-label="Guide and frequently asked questions">
+  <div class="seo-grid">
+    <div>
+      <h2 class="section-title">{howToTitle}</h2>
+      <p class="section-sub">{howToSubtitle}</p>
+      <ol class="howto-list">
+        {steps.map((step, i) => (
+          <li class="howto-step">
+            <span class="howto-num" aria-hidden="true">{i + 1}</span>
+            <h3>{step.title}</h3>
+            <p>{step.text}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+
+    <div>
+      <h2 class="section-title">{faqTitle}</h2>
+      <p class="section-sub">Common questions about {toolName}.</p>
+      <div class="faq-list">
+        {faqs.map((item, i) => (
+          <details class="faq-item" open={i === 0}>
+            <summary>
+              <span>{item.q}</span>
+              <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </summary>
+            <div class="faq-answer">{item.a}</div>
+          </details>
+        ))}
+      </div>
+    </div>
+  </div>
+
+  <script type="application/ld+json" set:html={JSON.stringify(howToSchema)} />
+  <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+</section>

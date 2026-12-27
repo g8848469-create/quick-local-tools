@@ -1,0 +1,1087 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ToolPageHeader from '../components/ToolPageHeader.astro';
+import AdSlot from '../components/AdSlot.astro';
+import SeoFaq from '../components/SeoFaq.astro';
+import RelatedTools from '../components/RelatedTools.astro';
+
+const steps = [
+  {
+    title: 'Upload a 9:16 screenshot or frame',
+    text: 'Drop a vertical video frame exported from CapCut, Premiere Pro, or your phone — or click “Load Sample Frame” to explore the overlays immediately.',
+  },
+  {
+    title: 'Switch between TikTok, Reels & Shorts',
+    text: 'Toggle individual platforms or select “All Combined” to see the strictest safe area when cross-posting the same video everywhere.',
+  },
+  {
+    title: 'Toggle UI mockup & danger shading',
+    text: 'Enable realistic button overlays, translucent red danger zones, or rule-of-thirds guides to spot covered text, captions, or logos before you render.',
+  },
+  {
+    title: 'Export a 1080×1920 guide PNG',
+    text: 'Download the annotated overlay image to drop onto a top layer in your video editor as a quick reference while editing.',
+  },
+];
+
+const faqs = [
+  {
+    q: 'What is the safest resolution and zone for cross-posting TikTok, Reels, and Shorts?',
+    a: 'Export at 1080×1920 (9:16) and keep key text, hooks, and faces inside the center 840×1260 px window — leaving at least 220 px clear at the top, 440 px at the bottom, 60 px on the left, and 180 px on the right.',
+  },
+  {
+    q: 'Are exact pixel margins identical on every phone?',
+    a: 'Not exactly. Screen aspect ratios (19.5:9 vs 16:9), caption lengths, and occasional A/B UI updates shift buttons slightly. These guides reflect generous conservative margins so your captions stay legible across modern iOS and Android devices.',
+  },
+  {
+    q: 'Are my video screenshots uploaded to a server?',
+    a: 'No. Your image is drawn locally in your browser using HTML5 Canvas and SVG overlays. Even the Export Preview PNG button renders locally on your device.',
+  },
+  {
+    q: 'What if my image is not 9:16?',
+    a: 'The previewer warns you when your image’s aspect ratio differs significantly from 9:16 and lets you toggle between Cover (crop to fill) and Contain (show entire image with letterboxing).',
+  },
+  {
+    q: 'How can I use the exported PNG inside CapCut or Premiere Pro?',
+    a: 'Download the annotated PNG, import it into your timeline as a top video track with reduced opacity while positioning subtitles and graphics, then hide or delete the guide track before final export.',
+  },
+];
+---
+
+<BaseLayout
+  title="Shorts Safe-Zone Previewer — TikTok, Reels & YouTube Shorts"
+  description="Upload a 9:16 image or screenshot to preview TikTok, Instagram Reels, and YouTube Shorts button & caption safe-zone overlays. Export a 1080×1920 guide PNG locally."
+  canonicalPath="/shorts-safe-zone"
+  keywords={[
+    'tiktok safe zone checker',
+    'instagram reels safe zone overlay',
+    'youtube shorts safe zone template',
+    '9:16 safe area previewer',
+    'shorts safe zone tool',
+  ]}
+>
+  <div class="container">
+    <ToolPageHeader
+      title="Shorts Safe-Zone Previewer"
+      subtitle="Upload any 9:16 frame or screenshot to preview TikTok, Instagram Reels, and YouTube Shorts UI overlays — keep hooks, captions, and faces completely uncovered."
+      badge="9:16 Overlay"
+      badgeColor="rose"
+      breadcrumbLabel="Shorts Safe-Zone Previewer"
+    />
+
+    <section class="safezone-layout" aria-label="Shorts Safe-Zone Previewer tool">
+      <!-- Left Controls Panel -->
+      <div class="card card-pad sz-controls">
+        <div>
+          <span class="control-label">Platform overlay</span>
+          <div class="platform-tabs" role="tablist" aria-label="Choose platform">
+            <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-platform="tiktok">
+              TikTok
+            </button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-platform="reels">
+              Reels
+            </button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-platform="shorts">
+              YT Shorts
+            </button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-platform="combined">
+              All Combined
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <span class="control-label">Your 9:16 frame or screenshot</span>
+          <div class="upload-row">
+            <input id="sz-input" type="file" accept="image/png,image/jpeg,image/webp" class="sr-only" />
+            <button type="button" id="sz-upload-btn" class="btn btn-primary btn-sm">
+              Upload Image
+            </button>
+            <button type="button" id="sz-sample-btn" class="btn btn-secondary btn-sm">
+              Load Sample Frame
+            </button>
+            <button type="button" id="sz-clear-btn" class="btn btn-ghost btn-sm hidden">
+              Clear
+            </button>
+          </div>
+          <div id="sz-aspect-alert" class="alert alert-warning mt-2 hidden"></div>
+        </div>
+
+        <div class="toggle-group">
+          <span class="control-label">Display guides</span>
+          <label class="toggle-row">
+            <input type="checkbox" id="opt-ui" checked />
+            <span>Realistic UI button &amp; caption mockup</span>
+          </label>
+          <label class="toggle-row">
+            <input type="checkbox" id="opt-zones" checked />
+            <span>Danger-zone tint &amp; green safe box</span>
+          </label>
+          <label class="toggle-row">
+            <input type="checkbox" id="opt-thirds" />
+            <span>Rule-of-thirds crosshair grid</span>
+          </label>
+        </div>
+
+        <div class="sz-row-2">
+          <div>
+            <label for="opt-opacity" class="control-label">
+              Overlay opacity: <strong id="opt-opacity-val">85%</strong>
+            </label>
+            <input id="opt-opacity" type="range" class="range" min="20" max="100" value="85" />
+          </div>
+          <div>
+            <label for="opt-fit" class="control-label">Image fit</label>
+            <select id="opt-fit" class="select">
+              <option value="cover">Cover (fill 9:16)</option>
+              <option value="contain">Contain (show all)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="margins-card">
+          <div class="margins-head">
+            <strong id="margins-title">TikTok margins (1080×1920)</strong>
+            <span id="safe-box-pill" class="pill pill-emerald">840 × 1350 px safe</span>
+          </div>
+          <div class="margins-grid">
+            <div><span class="muted">Top</span><strong id="m-top">150 px</strong></div>
+            <div><span class="muted">Bottom</span><strong id="m-bottom">420 px</strong></div>
+            <div><span class="muted">Left</span><strong id="m-left">60 px</strong></div>
+            <div><span class="muted">Right</span><strong id="m-right">180 px</strong></div>
+          </div>
+          <p id="margins-note" class="margins-note"></p>
+        </div>
+
+        <button type="button" id="sz-export-btn" class="btn btn-primary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" x2="12" y1="15" y2="3" />
+          </svg>
+          Export Annotated Guide (1080×1920 PNG)
+        </button>
+
+        <AdSlot variant="rectangle" label="Sidebar Slot" slotId="SHORTS-SIDE-RECT" compact />
+      </div>
+
+      <!-- Right Phone Preview Stage -->
+      <div class="sz-stage-wrap">
+        <div id="sz-drop-frame" class="phone-frame" aria-label="9:16 safe-zone phone preview">
+          <img id="sz-img" class="phone-img hidden" alt="Uploaded 9:16 preview frame" />
+
+          <div id="sz-empty" class="phone-empty">
+            <div class="phone-empty-icon">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect width="12" height="20" x="6" y="2" rx="2.5" />
+                <path d="M12 18h.01" />
+              </svg>
+            </div>
+            <strong>Drop a 9:16 image here</strong>
+            <span>or tap “Upload Image” / “Load Sample Frame”</span>
+          </div>
+
+          <!-- Danger Zones + Green Safe Area Box -->
+          <div id="overlay-zones" class="overlay-layer">
+            <div id="dz-top" class="danger-zone"></div>
+            <div id="dz-bottom" class="danger-zone"></div>
+            <div id="dz-left" class="danger-zone"></div>
+            <div id="dz-right" class="danger-zone"></div>
+            <div id="safe-box" class="safe-box">
+              <span id="safe-box-label" class="safe-box-label">SAFE ZONE</span>
+            </div>
+          </div>
+
+          <!-- Rule of Thirds Grid -->
+          <div id="overlay-thirds" class="overlay-layer thirds-grid hidden" aria-hidden="true">
+            <div class="third-v" style="left: 33.33%"></div>
+            <div class="third-v" style="left: 66.66%"></div>
+            <div class="third-h" style="top: 33.33%"></div>
+            <div class="third-h" style="top: 66.66%"></div>
+          </div>
+
+          <!-- Realistic Platform UI Mockup -->
+          <div id="overlay-ui" class="overlay-layer ui-layer" aria-hidden="true"></div>
+        </div>
+        <p class="stage-caption">
+          Tip: You can drag &amp; drop a screenshot directly onto the phone frame.
+        </p>
+      </div>
+    </section>
+
+    <AdSlot variant="in-article" label="Below-Tool Banner" slotId="SHORTS-MID-BANNER" />
+
+    <SeoFaq
+      toolName="Shorts Safe-Zone Previewer"
+      howToTitle="How to check safe zones for TikTok, Reels & YouTube Shorts"
+      steps={steps}
+      faqs={faqs}
+    />
+
+    <RelatedTools excludeSlug="shorts-safe-zone" />
+  </div>
+</BaseLayout>
+
+<style>
+  .safezone-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(300px, 380px);
+    gap: 24px;
+    align-items: start;
+  }
+
+  @media (max-width: 900px) {
+    .safezone-layout {
+      grid-template-columns: 1fr;
+    }
+    .sz-stage-wrap {
+      order: -1;
+    }
+  }
+
+  .sz-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .platform-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    background: var(--bg-subtle);
+    padding: 4px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+  }
+
+  @media (max-width: 480px) {
+    .platform-tabs {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .tab-btn {
+    border: 0;
+    background: transparent;
+    color: var(--text-secondary);
+    padding: 8px 10px;
+    border-radius: 6px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .tab-btn:hover {
+    color: var(--text);
+  }
+
+  .tab-btn.active {
+    background: var(--surface);
+    color: var(--rose);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .upload-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .toggle-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .toggle-row input {
+    width: 17px;
+    height: 17px;
+    accent-color: var(--rose);
+    cursor: pointer;
+  }
+
+  .sz-row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    align-items: end;
+  }
+
+  @media (max-width: 500px) {
+    .sz-row-2 {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .margins-card {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface-muted);
+    padding: 14px 16px;
+  }
+
+  .margins-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+    font-size: 0.9rem;
+  }
+
+  .margins-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+
+  .margins-grid > div {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 0.82rem;
+  }
+
+  .margins-grid strong {
+    font-size: 0.92rem;
+    color: var(--text);
+  }
+
+  .margins-note {
+    margin-top: 10px;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+  }
+
+  /* Phone Preview */
+  .sz-stage-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    position: sticky;
+    top: calc(var(--header-h) + 20px);
+  }
+
+  @media (max-width: 900px) {
+    .sz-stage-wrap {
+      position: static;
+    }
+  }
+
+  .phone-frame {
+    position: relative;
+    width: 100%;
+    max-width: 340px;
+    aspect-ratio: 9 / 16;
+    border-radius: 28px;
+    overflow: hidden;
+    background: linear-gradient(155deg, #1e1b4b 0%, #0f172a 55%, #111827 100%);
+    border: 6px solid #0f172a;
+    box-shadow: var(--shadow-lg);
+    user-select: none;
+  }
+
+  [data-theme='dark'] .phone-frame {
+    border-color: #27344d;
+  }
+
+  .phone-frame.dragover {
+    outline: 3px dashed var(--rose);
+    outline-offset: 4px;
+  }
+
+  .phone-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .phone-empty {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px;
+    color: rgba(255, 255, 255, 0.85);
+    gap: 8px;
+    z-index: 1;
+  }
+
+  .phone-empty-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.12);
+    display: grid;
+    place-items: center;
+    margin-bottom: 4px;
+  }
+
+  .phone-empty span {
+    font-size: 0.78rem;
+    color: rgba(255, 255, 255, 0.65);
+  }
+
+  .overlay-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  .danger-zone {
+    position: absolute;
+    background: rgba(244, 63, 94, 0.28);
+    background-image: repeating-linear-gradient(
+      -45deg,
+      rgba(255, 255, 255, 0.08),
+      rgba(255, 255, 255, 0.08) 6px,
+      transparent 6px,
+      transparent 12px
+    );
+  }
+
+  .safe-box {
+    position: absolute;
+    border: 2px dashed rgba(52, 211, 153, 0.95);
+    box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.35);
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-start;
+    padding: 6px;
+  }
+
+  .safe-box-label {
+    font-size: 0.6rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: #064e3b;
+    background: rgba(52, 211, 153, 0.92);
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+
+  .thirds-grid {
+    z-index: 2;
+  }
+  .third-v {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: rgba(255, 255, 255, 0.4);
+  }
+  .third-h {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.4);
+  }
+
+  .ui-layer {
+    z-index: 4;
+    color: #ffffff;
+    font-family: var(--font-sans);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+  }
+
+  .stage-caption {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    text-align: center;
+  }
+
+  /* Mock UI internals */
+  :global(.mock-top-bar) {
+    position: absolute;
+    top: 3%;
+    left: 5%;
+    right: 5%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.72rem;
+    font-weight: 700;
+  }
+
+  :global(.mock-tabs) {
+    display: flex;
+    gap: 10px;
+    margin: 0 auto;
+    opacity: 0.92;
+  }
+
+  :global(.mock-tabs .muted-tab) {
+    opacity: 0.6;
+  }
+
+  :global(.mock-rail) {
+    position: absolute;
+    right: 3.5%;
+    bottom: 13%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 11px;
+  }
+
+  :global(.mock-action) {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    font-size: 0.56rem;
+    font-weight: 700;
+  }
+
+  :global(.mock-circle) {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.22);
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    display: grid;
+    place-items: center;
+    backdrop-filter: blur(2px);
+  }
+
+  :global(.mock-avatar) {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #f43f5e, #fb923c);
+    border: 2px solid #ffffff;
+    display: grid;
+    place-items: center;
+    font-size: 0.62rem;
+    font-weight: 800;
+  }
+
+  :global(.mock-disc) {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #334155 30%, #0f172a 75%);
+    border: 2px solid rgba(255, 255, 255, 0.65);
+  }
+
+  :global(.mock-caption) {
+    position: absolute;
+    left: 4.5%;
+    right: 20%;
+    bottom: 9.5%;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 0.66rem;
+    line-height: 1.3;
+  }
+
+  :global(.mock-handle) {
+    font-weight: 800;
+    font-size: 0.7rem;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  :global(.mock-sub-pill) {
+    background: #ffffff;
+    color: #0f172a;
+    text-shadow: none;
+    padding: 1px 6px;
+    border-radius: 999px;
+    font-size: 0.56rem;
+    font-weight: 800;
+  }
+
+  :global(.mock-bottom-nav) {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 6.5%;
+    background: rgba(0, 0, 0, 0.45);
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    font-size: 0.54rem;
+    font-weight: 600;
+    opacity: 0.9;
+  }
+</style>
+
+<script>
+  type PlatformKey = 'tiktok' | 'reels' | 'shorts' | 'combined';
+
+  interface Spec {
+    label: string;
+    top: number;
+    bottom: number;
+    left: number;
+    right: number;
+    note: string;
+  }
+
+  const W = 1080;
+  const H = 1920;
+
+  const SPECS: Record<PlatformKey, Spec> = {
+    tiktok: {
+      label: 'TikTok',
+      top: 150,
+      bottom: 420,
+      left: 60,
+      right: 180,
+      note: 'Accounts for the top Following/For You bar, right-side engagement stack, and bottom caption + audio ticker.',
+    },
+    reels: {
+      label: 'Instagram Reels',
+      top: 220,
+      bottom: 440,
+      left: 60,
+      right: 180,
+      note: 'Accounts for the taller top Reels header, right action icons, expanded caption area, and bottom navigation bar.',
+    },
+    shorts: {
+      label: 'YouTube Shorts',
+      top: 180,
+      bottom: 380,
+      left: 60,
+      right: 170,
+      note: 'Accounts for top search/camera icons, right Like/Comment/Remix rail, Subscribe button, title, and bottom bar.',
+    },
+    combined: {
+      label: 'All Platforms (Combined)',
+      top: 220,
+      bottom: 440,
+      left: 60,
+      right: 180,
+      note: 'Strictest overlap across TikTok, Reels & YouTube Shorts — ideal when cross-posting one master edit everywhere.',
+    },
+  };
+
+  let currentPlatform: PlatformKey = 'tiktok';
+  let currentImgUrl: string | null = null;
+  let currentImgEl: HTMLImageElement | null = null;
+
+  const platformBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-platform]'));
+  const fileInput = document.getElementById('sz-input') as HTMLInputElement;
+  const uploadBtn = document.getElementById('sz-upload-btn') as HTMLButtonElement;
+  const sampleBtn = document.getElementById('sz-sample-btn') as HTMLButtonElement;
+  const clearBtn = document.getElementById('sz-clear-btn') as HTMLButtonElement;
+  const aspectAlert = document.getElementById('sz-aspect-alert') as HTMLDivElement;
+
+  const optUi = document.getElementById('opt-ui') as HTMLInputElement;
+  const optZones = document.getElementById('opt-zones') as HTMLInputElement;
+  const optThirds = document.getElementById('opt-thirds') as HTMLInputElement;
+  const optOpacity = document.getElementById('opt-opacity') as HTMLInputElement;
+  const optOpacityVal = document.getElementById('opt-opacity-val') as HTMLElement;
+  const optFit = document.getElementById('opt-fit') as HTMLSelectElement;
+
+  const marginsTitle = document.getElementById('margins-title') as HTMLElement;
+  const safeBoxPill = document.getElementById('safe-box-pill') as HTMLElement;
+  const mTop = document.getElementById('m-top') as HTMLElement;
+  const mBottom = document.getElementById('m-bottom') as HTMLElement;
+  const mLeft = document.getElementById('m-left') as HTMLElement;
+  const mRight = document.getElementById('m-right') as HTMLElement;
+  const marginsNote = document.getElementById('margins-note') as HTMLElement;
+
+  const dropFrame = document.getElementById('sz-drop-frame') as HTMLDivElement;
+  const phoneImg = document.getElementById('sz-img') as HTMLImageElement;
+  const phoneEmpty = document.getElementById('sz-empty') as HTMLDivElement;
+  const overlayZones = document.getElementById('overlay-zones') as HTMLDivElement;
+  const overlayThirds = document.getElementById('overlay-thirds') as HTMLDivElement;
+  const overlayUi = document.getElementById('overlay-ui') as HTMLDivElement;
+
+  const dzTop = document.getElementById('dz-top') as HTMLDivElement;
+  const dzBottom = document.getElementById('dz-bottom') as HTMLDivElement;
+  const dzLeft = document.getElementById('dz-left') as HTMLDivElement;
+  const dzRight = document.getElementById('dz-right') as HTMLDivElement;
+  const safeBox = document.getElementById('safe-box') as HTMLDivElement;
+  const safeBoxLabel = document.getElementById('safe-box-label') as HTMLSpanElement;
+  const exportBtn = document.getElementById('sz-export-btn') as HTMLButtonElement;
+
+  function pctX(px: number) { return `${(px / W) * 100}%`; }
+  function pctY(px: number) { return `${(px / H) * 100}%`; }
+
+  function renderMockUi(key: PlatformKey) {
+    if (key === 'tiktok') {
+      return `
+        <div class="mock-top-bar">
+          <span>LIVE</span>
+          <div class="mock-tabs"><span class="muted-tab">Following</span><span>For You</span></div>
+          <span>⌕</span>
+        </div>
+        <div class="mock-rail">
+          <div class="mock-avatar">Q</div>
+          <div class="mock-action"><div class="mock-circle">♥</div><span>14.2K</span></div>
+          <div class="mock-action"><div class="mock-circle">💬</div><span>412</span></div>
+          <div class="mock-action"><div class="mock-circle">🔖</div><span>1.9K</span></div>
+          <div class="mock-action"><div class="mock-circle">↗</div><span>688</span></div>
+          <div class="mock-disc"></div>
+        </div>
+        <div class="mock-caption">
+          <div class="mock-handle">@yourhandle</div>
+          <div>Keep hooks &amp; subtitles above this caption area #tips</div>
+          <div style="opacity:0.85;">♪ Original sound — Creator</div>
+        </div>
+        <div class="mock-bottom-nav"><span>Home</span><span>Friends</span><span>[+]</span><span>Inbox</span><span>Profile</span></div>
+      `;
+    }
+    if (key === 'reels') {
+      return `
+        <div class="mock-top-bar">
+          <span style="font-size:0.8rem;">Reels</span>
+          <span>📷</span>
+        </div>
+        <div class="mock-rail" style="bottom: 11%;">
+          <div class="mock-action"><div class="mock-circle">♡</div><span>8.4K</span></div>
+          <div class="mock-action"><div class="mock-circle">💬</div><span>204</span></div>
+          <div class="mock-action"><div class="mock-circle">➤</div><span>512</span></div>
+          <div class="mock-action"><div class="mock-circle">⋮</div></div>
+          <div class="mock-disc" style="border-radius:7px;"></div>
+        </div>
+        <div class="mock-caption">
+          <div class="mock-handle"><span style="width:18px;height:18px;border-radius:50%;background:#f43f5e;display:inline-block;"></span> yourhandle <span class="mock-sub-pill" style="background:transparent;color:#fff;border:1px solid #fff;">Follow</span></div>
+          <div>Short caption preview — watch how it expands on tap…</div>
+          <div style="opacity:0.85;">♫ Audio track · Original</div>
+        </div>
+        <div class="mock-bottom-nav"><span>⌂</span><span>⌕</span><span>[+]</span><span>▶</span><span>○</span></div>
+      `;
+    }
+    if (key === 'shorts') {
+      return `
+        <div class="mock-top-bar">
+          <span>←</span>
+          <div style="display:flex;gap:12px;"><span>⌕</span><span>⋮</span></div>
+        </div>
+        <div class="mock-rail" style="bottom: 11%;">
+          <div class="mock-action"><div class="mock-circle">👍</div><span>22K</span></div>
+          <div class="mock-action"><div class="mock-circle">👎</div><span>Dislike</span></div>
+          <div class="mock-action"><div class="mock-circle">💬</div><span>390</span></div>
+          <div class="mock-action"><div class="mock-circle">↗</div><span>Share</span></div>
+          <div class="mock-action"><div class="mock-circle">↻</div><span>Remix</span></div>
+        </div>
+        <div class="mock-caption">
+          <div class="mock-handle">@yourchannel <span class="mock-sub-pill">Subscribe</span></div>
+          <div>Your YouTube Shorts title sits down here with hashtags</div>
+          <div style="opacity:0.85;">♪ Sound title · Channel</div>
+        </div>
+        <div class="mock-bottom-nav"><span>Home</span><span>Shorts</span><span>(+)</span><span>Subs</span><span>You</span></div>
+      `;
+    }
+    return `
+      <div class="mock-top-bar" style="justify-content:center; opacity:0.85;">
+        <span style="background:rgba(0,0,0,0.45);padding:3px 10px;border-radius:999px;font-size:0.62rem;">TOP UI / HEADERS (220 px)</span>
+      </div>
+      <div class="mock-rail" style="bottom:30%; right:2%;">
+        <div style="writing-mode:vertical-rl;font-size:0.58rem;font-weight:800;letter-spacing:0.08em;background:rgba(0,0,0,0.45);padding:8px 4px;border-radius:999px;">
+          BUTTON RAIL (180 px)
+        </div>
+      </div>
+      <div class="mock-caption" style="left:6%;right:6%;bottom:6%;text-align:center;">
+        <span style="background:rgba(0,0,0,0.48);padding:6px 10px;border-radius:8px;font-size:0.62rem;font-weight:800;letter-spacing:0.05em;">
+          CAPTIONS · AUDIO · NAV BAR (440 px)
+        </span>
+      </div>
+    `;
+  }
+
+  function updateUI() {
+    const spec = SPECS[currentPlatform];
+    const safeW = W - spec.left - spec.right;
+    const safeH = H - spec.top - spec.bottom;
+
+    platformBtns.forEach((b) => {
+      const active = b.dataset.platform === currentPlatform;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-selected', String(active));
+    });
+
+    marginsTitle.textContent = `${spec.label} margins (1080×1920)`;
+    safeBoxPill.textContent = `${safeW} × ${safeH} px safe`;
+    mTop.textContent = `${spec.top} px`;
+    mBottom.textContent = `${spec.bottom} px`;
+    mLeft.textContent = `${spec.left} px`;
+    mRight.textContent = `${spec.right} px`;
+    marginsNote.textContent = spec.note;
+
+    const topP = pctY(spec.top);
+    const botP = pctY(spec.bottom);
+    const leftP = pctX(spec.left);
+    const rightP = pctX(spec.right);
+
+    dzTop.style.cssText = `top:0;left:0;right:0;height:${topP};`;
+    dzBottom.style.cssText = `bottom:0;left:0;right:0;height:${botP};`;
+    dzLeft.style.cssText = `top:${topP};bottom:${botP};left:0;width:${leftP};`;
+    dzRight.style.cssText = `top:${topP};bottom:${botP};right:0;width:${rightP};`;
+
+    safeBox.style.cssText = `top:${topP};bottom:${botP};left:${leftP};right:${rightP};`;
+    safeBoxLabel.textContent = `SAFE ${safeW}×${safeH}`;
+
+    const op = `${parseInt(optOpacity.value, 10) / 100}`;
+    optOpacityVal.textContent = `${optOpacity.value}%`;
+
+    overlayZones.classList.toggle('hidden', !optZones.checked);
+    overlayZones.style.opacity = op;
+
+    overlayUi.classList.toggle('hidden', !optUi.checked);
+    overlayUi.style.opacity = op;
+    overlayUi.innerHTML = renderMockUi(currentPlatform);
+
+    overlayThirds.classList.toggle('hidden', !optThirds.checked);
+    overlayThirds.style.opacity = op;
+
+    phoneImg.style.objectFit = optFit.value;
+  }
+
+  function applyImage(url: string, naturalW: number, naturalH: number, revokeOld = true) {
+    if (revokeOld && currentImgUrl && currentImgUrl.startsWith('blob:')) {
+      URL.revokeObjectURL(currentImgUrl);
+    }
+    currentImgUrl = url;
+    const img = new Image();
+    img.onload = () => {
+      currentImgEl = img;
+      phoneImg.src = url;
+      phoneImg.classList.remove('hidden');
+      phoneEmpty.classList.add('hidden');
+      clearBtn.classList.remove('hidden');
+
+      const ratio = (naturalW || img.naturalWidth) / (naturalH || img.naturalHeight);
+      const target = 9 / 16;
+      if (Math.abs(ratio - target) > 0.08) {
+        aspectAlert.classList.remove('hidden');
+        aspectAlert.textContent = `Heads up: This image is ${img.naturalWidth}×${img.naturalHeight} (not strictly 9:16). Use Image Fit below to switch between Cover and Contain.`;
+      } else {
+        aspectAlert.classList.add('hidden');
+      }
+    };
+    img.src = url;
+  }
+
+  function handleFile(file: File | undefined) {
+    if (!file || !file.type.startsWith('image/')) {
+      (window as unknown as { qltToast: (m: string) => void }).qltToast('Please upload a PNG, JPG, or WebP image.');
+      return;
+    }
+    const url = URL.createObjectURL(file);
+    applyImage(url, 0, 0);
+  }
+
+  function loadSampleFrame() {
+    const c = document.createElement('canvas');
+    c.width = W;
+    c.height = H;
+    const ctx = c.getContext('2d');
+    if (!ctx) return;
+
+    const grad = ctx.createLinearGradient(0, 0, W, H);
+    grad.addColorStop(0, '#4f46e5');
+    grad.addColorStop(0.5, '#7c3aed');
+    grad.addColorStop(1, '#e11d48');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle decorative circles
+    ctx.fillStyle = 'rgba(255,255,255,0.1)';
+    ctx.beginPath();
+    ctx.arc(880, 420, 280, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(200, 1480, 320, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Sample creator headline inside safe area
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.45)';
+    roundRect(ctx, 130, 560, 820, 340, 44);
+    ctx.fill();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.textAlign = 'center';
+    ctx.font = '800 84px system-ui, -apple-system, sans-serif';
+    ctx.fillText('3 EDITING TIPS', W / 2, 705);
+    ctx.font = '700 56px system-ui, -apple-system, sans-serif';
+    ctx.fillStyle = '#34d399';
+    ctx.fillText('THAT STOP THE SCROLL', W / 2, 795);
+
+    ctx.fillStyle = 'rgba(255,255,255,0.88)';
+    ctx.font = '600 42px system-ui, -apple-system, sans-serif';
+    ctx.fillText('Sample 9:16 frame (1080×1920)', W / 2, 1020);
+    ctx.fillStyle = 'rgba(255,255,255,0.72)';
+    ctx.font = '500 34px system-ui, -apple-system, sans-serif';
+    ctx.fillText('Notice how edges get covered by UI!', W / 2, 1085);
+
+    // Example edge text to demonstrate safe zone catching it
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+    ctx.font = '700 44px system-ui, -apple-system, sans-serif';
+    ctx.fillText('Too close to bottom captions!', W / 2, 1690);
+
+    applyImage(c.toDataURL('image/png'), W, H);
+  }
+
+  function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function exportGuidePng() {
+    const spec = SPECS[currentPlatform];
+    const c = document.createElement('canvas');
+    c.width = W;
+    c.height = H;
+    const ctx = c.getContext('2d');
+    if (!ctx) return;
+
+    // Background
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(0, 0, W, H);
+
+    // Draw uploaded image if present
+    if (currentImgEl) {
+      const iw = currentImgEl.naturalWidth;
+      const ih = currentImgEl.naturalHeight;
+      const fit = optFit.value;
+      const scale = fit === 'contain' ? Math.min(W / iw, H / ih) : Math.max(W / iw, H / ih);
+      const dw = iw * scale;
+      const dh = ih * scale;
+      const dx = (W - dw) / 2;
+      const dy = (H - dh) / 2;
+      ctx.drawImage(currentImgEl, dx, dy, dw, dh);
+    }
+
+    const op = parseInt(optOpacity.value, 10) / 100;
+
+    if (optThirds.checked) {
+      ctx.save();
+      ctx.strokeStyle = `rgba(255,255,255,${0.45 * op})`;
+      ctx.lineWidth = 3;
+      [W / 3, (W * 2) / 3].forEach((x) => {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+      });
+      [H / 3, (H * 2) / 3].forEach((y) => {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+      });
+      ctx.restore();
+    }
+
+    if (optZones.checked) {
+      ctx.save();
+      ctx.fillStyle = `rgba(244, 63, 94, ${0.32 * op})`;
+      ctx.fillRect(0, 0, W, spec.top);
+      ctx.fillRect(0, H - spec.bottom, W, spec.bottom);
+      ctx.fillRect(0, spec.top, spec.left, H - spec.top - spec.bottom);
+      ctx.fillRect(W - spec.right, spec.top, spec.right, H - spec.top - spec.bottom);
+
+      // Green safe box border
+      const safeW = W - spec.left - spec.right;
+      const safeH = H - spec.top - spec.bottom;
+      ctx.strokeStyle = `rgba(52, 211, 153, ${Math.max(0.5, op)})`;
+      ctx.lineWidth = 6;
+      ctx.setLineDash([20, 14]);
+      ctx.strokeRect(spec.left, spec.top, safeW, safeH);
+      ctx.setLineDash([]);
+
+      // Margin labels
+      ctx.fillStyle = 'rgba(255,255,255,0.92)';
+      ctx.textAlign = 'center';
+      ctx.font = '700 32px system-ui, -apple-system, sans-serif';
+      ctx.fillText(`${spec.label.toUpperCase()} — TOP ${spec.top}px`, W / 2, spec.top / 2 + 12);
+      ctx.fillText(`BOTTOM ${spec.bottom}px (CAPTIONS & NAV)`, W / 2, H - spec.bottom / 2 + 12);
+
+      // Safe badge
+      ctx.fillStyle = 'rgba(52, 211, 153, 0.95)';
+      roundRect(ctx, spec.left + 20, spec.top + 20, 340, 56, 12);
+      ctx.fill();
+      ctx.fillStyle = '#064e3b';
+      ctx.textAlign = 'left';
+      ctx.font = '800 28px system-ui, -apple-system, sans-serif';
+      ctx.fillText(`SAFE ${safeW} × ${safeH} px`, spec.left + 40, spec.top + 58);
+      ctx.restore();
+    }
+
+    const link = document.createElement('a');
+    link.href = c.toDataURL('image/png');
+    link.download = `safe-zone-${currentPlatform}-1080x1920.png`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    (window as unknown as { qltToast: (m: string) => void }).qltToast(`Exported ${currentPlatform} 1080×1920 guide!`);
+  }
+
+  platformBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      currentPlatform = (btn.dataset.platform as PlatformKey) || 'tiktok';
+      updateUI();
+    });
+  });
+
+  uploadBtn.addEventListener('click', () => fileInput.click());
+  fileInput.addEventListener('change', () => {
+    handleFile(fileInput.files?.[0]);
+    fileInput.value = '';
+  });
+  sampleBtn.addEventListener('click', loadSampleFrame);
+  clearBtn.addEventListener('click', () => {
+    if (currentImgUrl && currentImgUrl.startsWith('blob:')) URL.revokeObjectURL(currentImgUrl);
+    currentImgUrl = null;
+    currentImgEl = null;
+    phoneImg.classList.add('hidden');
+    phoneEmpty.classList.remove('hidden');
+    clearBtn.classList.add('hidden');
+    aspectAlert.classList.add('hidden');
+  });
+
+  [optUi, optZones, optThirds, optOpacity, optFit].forEach((el) =>
+    el.addEventListener('input', updateUI)
+  );
+  exportBtn.addEventListener('click', exportGuidePng);
+
+  ['dragenter', 'dragover'].forEach((evt) => {
+    dropFrame.addEventListener(evt, (e) => {
+      e.preventDefault();
+      dropFrame.classList.add('dragover');
+    });
+  });
+  ['dragleave', 'drop'].forEach((evt) => {
+    dropFrame.addEventListener(evt, (e) => {
+      e.preventDefault();
+      dropFrame.classList.remove('dragover');
+    });
+  });
+  dropFrame.addEventListener('drop', (e) => {
+    handleFile(e.dataTransfer?.files?.[0]);
+  });
+
+  updateUI();
+</script>

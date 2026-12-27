@@ -1,0 +1,610 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ToolPageHeader from '../components/ToolPageHeader.astro';
+import AdSlot from '../components/AdSlot.astro';
+import SeoFaq from '../components/SeoFaq.astro';
+import RelatedTools from '../components/RelatedTools.astro';
+
+const steps = [
+  {
+    title: 'Upload your image',
+    text: 'Drop any PNG, JPG, WebP, or AVIF image into the drop zone. Its original width, height, and file size appear immediately.',
+  },
+  {
+    title: 'Pick a preset or enter custom pixels',
+    text: 'Click a preset for Instagram Post, Instagram Story, TikTok, Etsy Listing, or X/Twitter — or type custom pixel dimensions with the aspect-ratio lock enabled.',
+  },
+  {
+    title: 'Choose fit mode & format',
+    text: 'Use Cover (crop to fill without stretching), Contain (keep the entire image with background fill), or Exact Stretch, then select PNG, JPG, or WebP.',
+  },
+  {
+    title: 'Download or copy instantly',
+    text: 'Check the live preview and estimated file size, then download your perfectly sized image — zero uploads, zero watermarks.',
+  },
+];
+
+const faqs = [
+  {
+    q: 'How does the aspect-ratio lock work?',
+    a: 'When locked, changing either the width or height automatically recalculates the other dimension so your image keeps its natural proportions without stretching or squishing.',
+  },
+  {
+    q: 'What are the best sizes for Instagram, TikTok, Etsy, and X/Twitter?',
+    a: 'Instagram Square Post is 1080×1080 (Portrait 4:5 is 1080×1350), Instagram Story and TikTok are 1080×1920, Etsy Listings look sharpest at 2000×2000 (or 2000×1500), and X/Twitter posts use 1200×675.',
+  },
+  {
+    q: 'What’s the difference between Cover and Contain when changing aspect ratios?',
+    a: 'Cover crops the edges evenly so your image fills the exact target pixels with no borders. Contain fits your entire image inside the target canvas and fills extra space with your chosen background color (or transparency for PNG/WebP).',
+  },
+  {
+    q: 'Does resizing keep transparency?',
+    a: 'Yes, when you export as PNG or WebP (with Transparent fill selected in Contain mode). JPG does not support transparency, so transparent pixels automatically fill with white or your selected color.',
+  },
+  {
+    q: 'Are my photos uploaded to a server?',
+    a: 'No. Resizing runs 100% locally in your browser using HTML5 Canvas. Nothing leaves your device.',
+  },
+];
+---
+
+<BaseLayout
+  title="Quick Image Resizer — Custom px & Social Media Presets"
+  description="Free local image resizer with aspect-ratio lock, custom pixel dimensions, and one-click presets for Instagram Post, Story, TikTok, Etsy Listing, and X/Twitter."
+  canonicalPath="/image-resizer"
+  keywords={[
+    'image resizer online',
+    'resize image custom px',
+    'instagram post resizer',
+    'etsy listing photo resizer',
+    'twitter image resizer',
+  ]}
+>
+  <div class="container">
+    <ToolPageHeader
+      title="Quick Image Resizer"
+      subtitle="Resize images to exact pixel dimensions with aspect-ratio lock and one-click presets for Instagram Post, Story, TikTok, Etsy Listing, and X/Twitter — 100% local."
+      badge="Social Presets"
+      badgeColor="emerald"
+      breadcrumbLabel="Image Resizer"
+    />
+
+    <section class="card card-pad" aria-label="Quick Image Resizer tool">
+      <div id="rz-dropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload image to resize">
+        <input id="rz-input" class="dropzone-input" type="file" accept="image/png,image/jpeg,image/webp,image/avif" />
+        <div class="dropzone-icon" aria-hidden="true" style="color: var(--emerald);">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 3h6v6" />
+            <path d="M9 21H3v-6" />
+            <path d="M21 3l-7 7" />
+            <path d="M3 21l7-7" />
+          </svg>
+        </div>
+        <p class="dropzone-title">Drop an image here to resize</p>
+        <p class="dropzone-sub">PNG, JPG, WebP, or AVIF · Processed 100% locally in your browser</p>
+        <div class="dropzone-actions">
+          <span class="btn btn-primary btn-sm">Choose Image</span>
+        </div>
+      </div>
+
+      <div id="rz-workspace" class="rz-workspace hidden mt-4">
+        <div class="rz-presets-bar">
+          <span class="control-label">One-click presets</span>
+          <div class="preset-chips" role="group" aria-label="Social and shop image presets">
+            <button type="button" class="chip-btn" data-pw="1080" data-ph="1080">IG Post · 1080×1080</button>
+            <button type="button" class="chip-btn" data-pw="1080" data-ph="1350">IG Portrait · 1080×1350</button>
+            <button type="button" class="chip-btn" data-pw="1080" data-ph="1920">IG Story · 1080×1920</button>
+            <button type="button" class="chip-btn" data-pw="1080" data-ph="1920">TikTok · 1080×1920</button>
+            <button type="button" class="chip-btn" data-pw="2000" data-ph="2000">Etsy · 2000×2000</button>
+            <button type="button" class="chip-btn" data-pw="2000" data-ph="1500">Etsy 4:3 · 2000×1500</button>
+            <button type="button" class="chip-btn" data-pw="1200" data-ph="675">X/Twitter · 1200×675</button>
+            <button type="button" class="chip-btn" data-pw="1500" data-ph="500">X Header · 1500×500</button>
+          </div>
+        </div>
+
+        <div class="rz-grid mt-4">
+          <div class="rz-controls-col">
+            <div class="dim-row">
+              <div>
+                <label for="rz-w" class="control-label">Width (px)</label>
+                <input id="rz-w" type="number" class="input" min="16" max="8000" value="1080" />
+              </div>
+
+              <button
+                type="button"
+                id="rz-lock-btn"
+                class="lock-btn active"
+                aria-pressed="true"
+                title="Lock aspect ratio"
+                aria-label="Lock aspect ratio"
+              >
+                <svg class="lock-icon-on" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                </svg>
+                <svg class="lock-icon-off" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+                  <path d="M7 11V7a5 5 0 0 1 9.9-1" />
+                </svg>
+              </button>
+
+              <div>
+                <label for="rz-h" class="control-label">Height (px)</label>
+                <input id="rz-h" type="number" class="input" min="16" max="8000" value="1080" />
+              </div>
+            </div>
+
+            <div>
+              <span class="control-label">Quick scale from original</span>
+              <div class="segmented">
+                <button type="button" class="chip-btn" data-scale="0.25">25%</button>
+                <button type="button" class="chip-btn" data-scale="0.5">50%</button>
+                <button type="button" class="chip-btn" data-scale="0.75">75%</button>
+                <button type="button" class="chip-btn" data-scale="1">100%</button>
+                <button type="button" class="chip-btn" data-scale="1.5">150%</button>
+              </div>
+            </div>
+
+            <div class="two-col">
+              <div>
+                <label for="rz-fit" class="control-label">Fit mode</label>
+                <select id="rz-fit" class="select">
+                  <option value="cover">Cover (crop to fill)</option>
+                  <option value="contain">Contain (keep all + fill)</option>
+                  <option value="stretch">Stretch (exact px)</option>
+                </select>
+              </div>
+
+              <div id="rz-bg-wrap" class="hidden">
+                <label for="rz-bg" class="control-label">Contain background</label>
+                <select id="rz-bg" class="select">
+                  <option value="transparent">Transparent (PNG/WebP)</option>
+                  <option value="#ffffff">White</option>
+                  <option value="#0f172a">Dark Slate</option>
+                  <option value="#000000">Black</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="two-col">
+              <div>
+                <label for="rz-format" class="control-label">Output format</label>
+                <select id="rz-format" class="select">
+                  <option value="original">Keep original</option>
+                  <option value="image/jpeg">JPG</option>
+                  <option value="image/webp">WebP</option>
+                  <option value="image/png">PNG (Lossless)</option>
+                </select>
+              </div>
+
+              <div id="rz-quality-wrap">
+                <label for="rz-quality" class="control-label">
+                  Quality: <strong id="rz-quality-val">92%</strong>
+                </label>
+                <input id="rz-quality" type="range" class="range" min="10" max="100" value="92" />
+              </div>
+            </div>
+
+            <div class="rz-stats-card">
+              <div class="rz-stat-row">
+                <span class="muted">Original</span>
+                <strong id="rz-orig-info">—</strong>
+              </div>
+              <div class="rz-stat-row">
+                <span class="muted">New Output</span>
+                <strong id="rz-out-info" style="color: var(--emerald);">—</strong>
+              </div>
+            </div>
+
+            <div class="rz-actions">
+              <button type="button" id="rz-download-btn" class="btn btn-primary" style="flex:1;">
+                Download Resized Image
+              </button>
+              <button type="button" id="rz-copy-btn" class="btn btn-secondary">Copy</button>
+              <button type="button" id="rz-change-btn" class="btn btn-ghost">New Image</button>
+            </div>
+          </div>
+
+          <div class="rz-preview-col">
+            <div class="rz-preview-stage checker-bg">
+              <canvas id="rz-preview-canvas"></canvas>
+            </div>
+            <p class="muted" style="font-size:0.8rem;text-align:center;margin-top:8px;">
+              Live preview scaled to fit · Download exports at exact pixel dimensions
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <AdSlot variant="leaderboard" label="Below-Tool Banner" slotId="RESIZE-MID-BANNER" />
+
+    <SeoFaq
+      toolName="Quick Image Resizer"
+      howToTitle="How to resize an image for social media or Etsy"
+      steps={steps}
+      faqs={faqs}
+    />
+
+    <RelatedTools excludeSlug="image-resizer" />
+  </div>
+</BaseLayout>
+
+<style>
+  .preset-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .rz-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(260px, 0.95fr);
+    gap: 24px;
+    align-items: start;
+  }
+
+  @media (max-width: 860px) {
+    .rz-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .rz-controls-col {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .dim-row {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 10px;
+    align-items: end;
+  }
+
+  .lock-btn {
+    width: 40px;
+    height: 38px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    display: grid;
+    place-items: center;
+  }
+
+  .lock-btn.active {
+    border-color: var(--emerald);
+    background: var(--emerald-soft);
+    color: var(--emerald);
+  }
+
+  .lock-btn .lock-icon-off { display: block; }
+  .lock-btn .lock-icon-on { display: none; }
+  .lock-btn.active .lock-icon-off { display: none; }
+  .lock-btn.active .lock-icon-on { display: block; }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    align-items: end;
+  }
+
+  @media (max-width: 480px) {
+    .two-col {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .rz-stats-card {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface-muted);
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 0.88rem;
+  }
+
+  .rz-stat-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .rz-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .rz-preview-stage {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    min-height: 280px;
+    max-height: 440px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    overflow: hidden;
+  }
+
+  #rz-preview-canvas {
+    max-width: 100%;
+    max-height: 410px;
+    border-radius: 4px;
+    box-shadow: var(--shadow-sm);
+  }
+</style>
+
+<script>
+  let sourceFile: File | null = null;
+  let sourceImg: HTMLImageElement | null = null;
+  let origRatio = 1;
+  let locked = true;
+  let estTimer: number | null = null;
+
+  const dropzone = document.getElementById('rz-dropzone') as HTMLDivElement;
+  const fileInput = document.getElementById('rz-input') as HTMLInputElement;
+  const workspace = document.getElementById('rz-workspace') as HTMLDivElement;
+
+  const wInput = document.getElementById('rz-w') as HTMLInputElement;
+  const hInput = document.getElementById('rz-h') as HTMLInputElement;
+  const lockBtn = document.getElementById('rz-lock-btn') as HTMLButtonElement;
+  const fitSelect = document.getElementById('rz-fit') as HTMLSelectElement;
+  const bgWrap = document.getElementById('rz-bg-wrap') as HTMLDivElement;
+  const bgSelect = document.getElementById('rz-bg') as HTMLSelectElement;
+  const formatSelect = document.getElementById('rz-format') as HTMLSelectElement;
+  const qualityWrap = document.getElementById('rz-quality-wrap') as HTMLDivElement;
+  const qualityInput = document.getElementById('rz-quality') as HTMLInputElement;
+  const qualityVal = document.getElementById('rz-quality-val') as HTMLElement;
+
+  const origInfo = document.getElementById('rz-orig-info') as HTMLElement;
+  const outInfo = document.getElementById('rz-out-info') as HTMLElement;
+  const previewCanvas = document.getElementById('rz-preview-canvas') as HTMLCanvasElement;
+  const downloadBtn = document.getElementById('rz-download-btn') as HTMLButtonElement;
+  const copyBtn = document.getElementById('rz-copy-btn') as HTMLButtonElement;
+  const changeBtn = document.getElementById('rz-change-btn') as HTMLButtonElement;
+  const presetBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-pw]'));
+
+  const toast = (m: string) =>
+    (window as unknown as { qltToast: (msg: string) => void }).qltToast(m);
+
+  function formatBytes(b: number): string {
+    if (b < 1024) return `${b} B`;
+    if (b < 1024 * 1024) return `${(b / 1024).toFixed(1)} KB`;
+    return `${(b / (1024 * 1024)).toFixed(2)} MB`;
+  }
+
+  function getOutputMime(): string {
+    if (formatSelect.value !== 'original') return formatSelect.value;
+    if (sourceFile && ['image/png', 'image/jpeg', 'image/webp'].includes(sourceFile.type)) {
+      return sourceFile.type;
+    }
+    return 'image/png';
+  }
+
+  function getDims(): { w: number; h: number } {
+    const w = Math.max(16, Math.min(8000, Math.round(parseInt(wInput.value, 10) || 100)));
+    const h = Math.max(16, Math.min(8000, Math.round(parseInt(hInput.value, 10) || 100)));
+    return { w, h };
+  }
+
+  function drawToCanvas(target: HTMLCanvasElement, w: number, h: number) {
+    target.width = w;
+    target.height = h;
+    const c = target.getContext('2d');
+    if (!c || !sourceImg) return;
+
+    const mime = getOutputMime();
+    const fit = fitSelect.value;
+    const bgVal = bgSelect.value;
+
+    c.clearRect(0, 0, w, h);
+    if (mime === 'image/jpeg') {
+      c.fillStyle = bgVal === 'transparent' ? '#ffffff' : bgVal;
+      c.fillRect(0, 0, w, h);
+    } else if (fit === 'contain' && bgVal !== 'transparent') {
+      c.fillStyle = bgVal;
+      c.fillRect(0, 0, w, h);
+    }
+
+    const iw = sourceImg.naturalWidth;
+    const ih = sourceImg.naturalHeight;
+
+    if (fit === 'stretch') {
+      c.drawImage(sourceImg, 0, 0, w, h);
+    } else {
+      const scale = fit === 'cover' ? Math.max(w / iw, h / ih) : Math.min(w / iw, h / ih);
+      const dw = iw * scale;
+      const dh = ih * scale;
+      c.drawImage(sourceImg, (w - dw) / 2, (h - dh) / 2, dw, dh);
+    }
+  }
+
+  function syncLockUI() {
+    lockBtn.classList.toggle('active', locked);
+    lockBtn.setAttribute('aria-pressed', String(locked));
+  }
+
+  function syncVisibility() {
+    bgWrap.classList.toggle('hidden', fitSelect.value !== 'contain');
+    const mime = getOutputMime();
+    qualityWrap.classList.toggle('hidden', mime === 'image/png');
+    qualityVal.textContent = `${qualityInput.value}%`;
+  }
+
+  function scheduleUpdate() {
+    if (!sourceImg || !sourceFile) return;
+    syncVisibility();
+    const { w, h } = getDims();
+    // Draw capped preview for fast live feedback
+    const maxPreview = 900;
+    const pScale = Math.min(1, maxPreview / Math.max(w, h));
+    drawToCanvas(previewCanvas, Math.max(1, Math.round(w * pScale)), Math.max(1, Math.round(h * pScale)));
+
+    outInfo.textContent = `${w} × ${h} px · calculating…`;
+    if (estTimer) clearTimeout(estTimer);
+    estTimer = window.setTimeout(async () => {
+      const blob = await buildExportBlob();
+      const mime = getOutputMime();
+      const ext = mime === 'image/png' ? 'PNG' : mime === 'image/webp' ? 'WebP' : 'JPG';
+      outInfo.textContent = `${w} × ${h} px · ${ext} · ${formatBytes(blob.size)}`;
+    }, 180);
+  }
+
+  async function buildExportBlob(): Promise<Blob> {
+    const { w, h } = getDims();
+    const off = document.createElement('canvas');
+    drawToCanvas(off, w, h);
+    const mime = getOutputMime();
+    const q = mime === 'image/png' ? undefined : parseInt(qualityInput.value, 10) / 100;
+    return new Promise((res, rej) =>
+      off.toBlob((b) => (b ? res(b) : rej(new Error('Resize failed'))), mime, q)
+    );
+  }
+
+  function loadFile(file: File | undefined) {
+    if (!file || !file.type.startsWith('image/')) {
+      toast('Please upload a PNG, JPG, WebP, or AVIF image.');
+      return;
+    }
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      sourceFile = file;
+      sourceImg = img;
+      origRatio = img.naturalWidth / img.naturalHeight;
+      wInput.value = String(img.naturalWidth);
+      hInput.value = String(img.naturalHeight);
+      origInfo.textContent = `${img.naturalWidth} × ${img.naturalHeight} px · ${formatBytes(file.size)}`;
+      dropzone.classList.add('hidden');
+      workspace.classList.remove('hidden');
+      presetBtns.forEach((b) => b.classList.remove('active'));
+      URL.revokeObjectURL(url);
+      scheduleUpdate();
+    };
+    img.src = url;
+  }
+
+  wInput.addEventListener('input', () => {
+    presetBtns.forEach((b) => b.classList.remove('active'));
+    if (locked && origRatio > 0) {
+      const w = parseInt(wInput.value, 10);
+      if (w > 0) hInput.value = String(Math.max(16, Math.round(w / origRatio)));
+    }
+    scheduleUpdate();
+  });
+
+  hInput.addEventListener('input', () => {
+    presetBtns.forEach((b) => b.classList.remove('active'));
+    if (locked && origRatio > 0) {
+      const h = parseInt(hInput.value, 10);
+      if (h > 0) wInput.value = String(Math.max(16, Math.round(h * origRatio)));
+    }
+    scheduleUpdate();
+  });
+
+  lockBtn.addEventListener('click', () => {
+    locked = !locked;
+    if (locked) {
+      const { w, h } = getDims();
+      origRatio = w / h;
+    }
+    syncLockUI();
+  });
+
+  presetBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const pw = parseInt(btn.dataset.pw || '1080', 10);
+      const ph = parseInt(btn.dataset.ph || '1080', 10);
+      presetBtns.forEach((b) => b.classList.toggle('active', b === btn));
+      wInput.value = String(pw);
+      hInput.value = String(ph);
+      locked = false;
+      syncLockUI();
+      scheduleUpdate();
+    });
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-scale]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (!sourceImg) return;
+      const s = parseFloat(btn.dataset.scale || '1');
+      wInput.value = String(Math.max(16, Math.round(sourceImg.naturalWidth * s)));
+      hInput.value = String(Math.max(16, Math.round(sourceImg.naturalHeight * s)));
+      presetBtns.forEach((b) => b.classList.remove('active'));
+      locked = true;
+      origRatio = sourceImg.naturalWidth / sourceImg.naturalHeight;
+      syncLockUI();
+      scheduleUpdate();
+    });
+  });
+
+  [fitSelect, bgSelect, formatSelect, qualityInput].forEach((el) =>
+    el.addEventListener('input', scheduleUpdate)
+  );
+
+  downloadBtn.addEventListener('click', async () => {
+    if (!sourceFile || !sourceImg) return;
+    const blob = await buildExportBlob();
+    const { w, h } = getDims();
+    const mime = getOutputMime();
+    const ext = mime === 'image/png' ? 'png' : mime === 'image/webp' ? 'webp' : 'jpg';
+    const base = sourceFile.name.replace(/\.[^.]+$/, '');
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${base}-${w}x${h}.${ext}`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    toast(`Downloaded ${w}×${h} ${ext.toUpperCase()}!`);
+  });
+
+  copyBtn.addEventListener('click', async () => {
+    if (!sourceImg) return;
+    try {
+      const { w, h } = getDims();
+      const off = document.createElement('canvas');
+      drawToCanvas(off, w, h);
+      const pngBlob = await new Promise<Blob>((res, rej) =>
+        off.toBlob((b) => (b ? res(b) : rej(new Error('Copy failed'))), 'image/png')
+      );
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': pngBlob })]);
+      toast('Copied resized image to clipboard!');
+    } catch {
+      toast('Copy unavailable — use Download.');
+    }
+  });
+
+  changeBtn.addEventListener('click', () => {
+    sourceFile = null;
+    sourceImg = null;
+    workspace.classList.add('hidden');
+    dropzone.classList.remove('hidden');
+    fileInput.value = '';
+  });
+
+  dropzone.addEventListener('click', () => fileInput.click());
+  dropzone.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInput.click(); }
+  });
+  fileInput.addEventListener('change', () => {
+    loadFile(fileInput.files?.[0]);
+    fileInput.value = '';
+  });
+  ['dragenter', 'dragover'].forEach((evt) => {
+    dropzone.addEventListener(evt, (e) => { e.preventDefault(); dropzone.classList.add('dragover'); });
+  });
+  ['dragleave', 'drop'].forEach((evt) => {
+    dropzone.addEventListener(evt, (e) => { e.preventDefault(); dropzone.classList.remove('dragover'); });
+  });
+  dropzone.addEventListener('drop', (e) => loadFile(e.dataTransfer?.files?.[0]));
+</script>

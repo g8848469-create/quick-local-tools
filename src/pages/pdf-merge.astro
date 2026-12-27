@@ -1,0 +1,444 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ToolPageHeader from '../components/ToolPageHeader.astro';
+import AdSlot from '../components/AdSlot.astro';
+import SeoFaq from '../components/SeoFaq.astro';
+import RelatedTools from '../components/RelatedTools.astro';
+
+const steps = [
+  {
+    title: 'Add two or more PDF files',
+    text: 'Drag and drop PDFs into the drop zone or click to browse. You can keep adding more files anytime before merging.',
+  },
+  {
+    title: 'Check page counts & reorder',
+    text: 'Each document shows its page count and file size. Use the Up and Down buttons to set the exact order you want.',
+  },
+  {
+    title: 'Name your merged file',
+    text: 'Keep the default filename or type a custom name for your combined PDF.',
+  },
+  {
+    title: 'Merge & download privately',
+    text: 'Click Merge PDFs. All pages are combined in your browser using pdf-lib and downloaded immediately — zero server uploads.',
+  },
+];
+
+const faqs = [
+  {
+    q: 'Are my confidential PDFs uploaded to a server?',
+    a: 'No. Merging runs 100% inside your browser memory using pdf-lib, which is dynamically loaded only when you add a file. Contracts, invoices, and tax forms never leave your device.',
+  },
+  {
+    q: 'Is there a limit on how many PDFs or pages I can merge?',
+    a: 'There is no artificial paywall or server limit. Very large PDFs (hundreds of megabytes) depend on your device’s available browser memory, though typical documents merge in under a second.',
+  },
+  {
+    q: 'Can I merge password-protected PDFs?',
+    a: 'Encrypted PDFs cannot be combined without unlocking them first. If a file is password-protected, our tool lets you know right away so you can remove the password in Preview or Acrobat before merging.',
+  },
+  {
+    q: 'Does merging reduce PDF text sharpness or links?',
+    a: 'No. pdf-lib copies native PDF page objects directly rather than rasterizing them into images, so vector graphics, fonts, and selectable text stay crisp.',
+  },
+  {
+    q: 'Why does the initial page load so fast?',
+    a: 'The pdf-lib engine is lazy-loaded only after you select your first PDF, keeping initial page load lightweight on both desktop and mobile.',
+  },
+];
+---
+
+<BaseLayout
+  title="Private PDF Merger — Combine PDFs in Browser (No Uploads)"
+  description="Free, private PDF merger powered by pdf-lib. Combine multiple PDF files, reorder with Up/Down controls, inspect page counts, and download locally with zero uploads."
+  canonicalPath="/pdf-merge"
+  keywords={[
+    'merge pdf in browser',
+    'private pdf merger',
+    'combine pdf files no upload',
+    'free offline pdf merger',
+    'pdf-lib merger',
+  ]}
+>
+  <div class="container">
+    <ToolPageHeader
+      title="Private PDF Merger"
+      subtitle="Combine multiple PDF documents into one clean file directly in your browser using pdf-lib. Reorder pages, check page counts, and keep sensitive files 100% on your device."
+      badge="Zero Uploads"
+      badgeColor="amber"
+      breadcrumbLabel="PDF Merger"
+    />
+
+    <section class="card card-pad" aria-label="Private PDF Merger tool">
+      <div id="pm-dropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload PDF files to merge">
+        <input id="pm-input" class="dropzone-input" type="file" accept="application/pdf,.pdf" multiple />
+        <div class="dropzone-icon" aria-hidden="true" style="color: var(--amber);">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect width="8" height="10" x="3" y="3" rx="1.5" />
+            <rect width="8" height="10" x="13" y="11" rx="1.5" />
+            <path d="M15 6h3v3" />
+            <path d="m11 8 7-2" />
+          </svg>
+        </div>
+        <p class="dropzone-title">Drop PDF files here to combine</p>
+        <p class="dropzone-sub">Select two or more PDFs · pdf-lib loads only when you add a file</p>
+        <div class="dropzone-actions">
+          <span class="btn btn-primary btn-sm">Choose PDFs</span>
+        </div>
+      </div>
+
+      <div id="pm-loading" class="alert mt-3 hidden">Reading PDF pages locally…</div>
+      <div id="pm-error" class="alert alert-error mt-3 hidden"></div>
+
+      <div id="pm-panel" class="hidden mt-4">
+        <div class="pm-toolbar">
+          <div id="pm-summary" class="pm-summary"></div>
+          <div class="pm-toolbar-actions">
+            <button type="button" id="pm-add-more" class="btn btn-secondary btn-sm">+ Add more PDFs</button>
+            <button type="button" id="pm-clear" class="btn btn-danger-ghost btn-sm">Clear all</button>
+          </div>
+        </div>
+
+        <div id="pm-list" class="pm-list" aria-live="polite"></div>
+
+        <div class="pm-export-bar mt-4">
+          <div class="pm-name-field">
+            <label for="pm-filename" class="control-label">Output filename</label>
+            <input id="pm-filename" type="text" class="input" value="merged-document.pdf" />
+          </div>
+          <button type="button" id="pm-merge-btn" class="btn btn-primary btn-lg">
+            Merge PDFs &amp; Download
+          </button>
+        </div>
+
+        <div id="pm-result" class="alert alert-success mt-3 hidden"></div>
+      </div>
+    </section>
+
+    <AdSlot variant="leaderboard" label="Below-Tool Banner" slotId="PDFMERGE-MID-BANNER" />
+
+    <SeoFaq
+      toolName="Private PDF Merger"
+      howToTitle="How to merge PDF files privately in your browser"
+      steps={steps}
+      faqs={faqs}
+    />
+
+    <RelatedTools excludeSlug="pdf-merge" />
+  </div>
+</BaseLayout>
+
+<style>
+  .pm-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .pm-summary {
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+
+  .pm-toolbar-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .pm-list {
+    margin-top: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  :global(.pm-row) {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface-muted);
+    padding: 12px 14px;
+    display: grid;
+    grid-template-columns: 32px 1fr auto;
+    gap: 12px;
+    align-items: center;
+  }
+
+  @media (max-width: 560px) {
+    :global(.pm-row) {
+      grid-template-columns: 28px 1fr;
+    }
+    :global(.pm-row-actions) {
+      grid-column: 1 / -1;
+      justify-content: flex-end;
+    }
+  }
+
+  :global(.pm-index) {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: var(--amber-soft);
+    color: var(--amber);
+    font-weight: 800;
+    font-size: 0.85rem;
+    display: grid;
+    place-items: center;
+  }
+
+  :global(.pm-meta) {
+    min-width: 0;
+  }
+
+  :global(.pm-file-name) {
+    font-weight: 700;
+    font-size: 0.93rem;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  :global(.pm-file-sub) {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  :global(.pm-row-actions) {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .pm-export-bar {
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 14px;
+  }
+
+  .pm-name-field {
+    flex: 1;
+    min-width: 220px;
+    max-width: 420px;
+  }
+</style>
+
+<script>
+  interface PdfItem {
+    id: string;
+    name: string;
+    size: number;
+    pageCount: number;
+    bytes: Uint8Array;
+  }
+
+  let pdfLibMod: typeof import('pdf-lib') | null = null;
+  const files: PdfItem[] = [];
+
+  const dropzone = document.getElementById('pm-dropzone') as HTMLDivElement;
+  const fileInput = document.getElementById('pm-input') as HTMLInputElement;
+  const loadingEl = document.getElementById('pm-loading') as HTMLDivElement;
+  const errorEl = document.getElementById('pm-error') as HTMLDivElement;
+  const panelEl = document.getElementById('pm-panel') as HTMLDivElement;
+  const summaryEl = document.getElementById('pm-summary') as HTMLDivElement;
+  const listEl = document.getElementById('pm-list') as HTMLDivElement;
+  const addMoreBtn = document.getElementById('pm-add-more') as HTMLButtonElement;
+  const clearBtn = document.getElementById('pm-clear') as HTMLButtonElement;
+  const filenameInput = document.getElementById('pm-filename') as HTMLInputElement;
+  const mergeBtn = document.getElementById('pm-merge-btn') as HTMLButtonElement;
+  const resultEl = document.getElementById('pm-result') as HTMLDivElement;
+
+  const toast = (m: string) =>
+    (window as unknown as { qltToast: (msg: string) => void }).qltToast(m);
+
+  function formatBytes(b: number): string {
+    if (b < 1024) return `${b} B`;
+    if (b < 1024 * 1024) return `${(b / 1024).toFixed(1)} KB`;
+    return `${(b / (1024 * 1024)).toFixed(2)} MB`;
+  }
+
+  function escapeHtml(s: string): string {
+    return s.replace(/[&<>"']/g, (c) =>
+      ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] || c)
+    );
+  }
+
+  async function getPdfLib() {
+    if (pdfLibMod) return pdfLibMod;
+    pdfLibMod = await import('pdf-lib');
+    return pdfLibMod;
+  }
+
+  function render() {
+    if (files.length === 0) {
+      panelEl.classList.add('hidden');
+      resultEl.classList.add('hidden');
+      return;
+    }
+    panelEl.classList.remove('hidden');
+    const totalPages = files.reduce((s, f) => s + f.pageCount, 0);
+    const totalBytes = files.reduce((s, f) => s + f.size, 0);
+    summaryEl.textContent = `${files.length} PDF${files.length > 1 ? 's' : ''} · ${totalPages} total page${totalPages !== 1 ? 's' : ''} · ${formatBytes(totalBytes)}`;
+    mergeBtn.disabled = files.length < 2;
+
+    listEl.innerHTML = '';
+    files.forEach((item, idx) => {
+      const row = document.createElement('div');
+      row.className = 'pm-row';
+      row.innerHTML = `
+        <span class="pm-index">${idx + 1}</span>
+        <div class="pm-meta">
+          <div class="pm-file-name" title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</div>
+          <div class="pm-file-sub">${item.pageCount} page${item.pageCount !== 1 ? 's' : ''} · ${formatBytes(item.size)}</div>
+        </div>
+        <div class="pm-row-actions">
+          <button type="button" class="btn btn-secondary btn-sm" data-up="${idx}" ${idx === 0 ? 'disabled' : ''} aria-label="Move up" title="Move up">↑</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-down="${idx}" ${idx === files.length - 1 ? 'disabled' : ''} aria-label="Move down" title="Move down">↓</button>
+          <button type="button" class="btn btn-danger-ghost btn-sm" data-rm="${idx}" aria-label="Remove" title="Remove">✕</button>
+        </div>
+      `;
+      row.querySelector('[data-up]')?.addEventListener('click', () => {
+        if (idx === 0) return;
+        [files[idx - 1], files[idx]] = [files[idx], files[idx - 1]];
+        resultEl.classList.add('hidden');
+        render();
+      });
+      row.querySelector('[data-down]')?.addEventListener('click', () => {
+        if (idx >= files.length - 1) return;
+        [files[idx], files[idx + 1]] = [files[idx + 1], files[idx]];
+        resultEl.classList.add('hidden');
+        render();
+      });
+      row.querySelector('[data-rm]')?.addEventListener('click', () => {
+        files.splice(idx, 1);
+        resultEl.classList.add('hidden');
+        render();
+      });
+      listEl.appendChild(row);
+    });
+  }
+
+  async function addFiles(fileList: FileList | null) {
+    if (!fileList || fileList.length === 0) return;
+    errorEl.classList.add('hidden');
+    resultEl.classList.add('hidden');
+
+    const pdfFiles = Array.from(fileList).filter(
+      (f) => f.type === 'application/pdf' || /\.pdf$/i.test(f.name)
+    );
+    if (pdfFiles.length === 0) {
+      toast('Please select PDF files.');
+      return;
+    }
+
+    loadingEl.classList.remove('hidden');
+    const errors: string[] = [];
+
+    try {
+      const { PDFDocument } = await getPdfLib();
+      for (const file of pdfFiles) {
+        try {
+          const buf = await file.arrayBuffer();
+          const bytes = new Uint8Array(buf);
+          const doc = await PDFDocument.load(bytes);
+          files.push({
+            id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+            name: file.name,
+            size: file.size,
+            pageCount: doc.getPageCount(),
+            bytes,
+          });
+        } catch {
+          errors.push(`Could not read "${file.name}" (it may be password-protected or corrupted).`);
+        }
+      }
+    } finally {
+      loadingEl.classList.add('hidden');
+    }
+
+    if (errors.length > 0) {
+      errorEl.textContent = errors.join(' ');
+      errorEl.classList.remove('hidden');
+    }
+    render();
+  }
+
+  mergeBtn.addEventListener('click', async () => {
+    if (files.length < 2) {
+      toast('Add at least 2 PDF files to merge.');
+      return;
+    }
+    mergeBtn.disabled = true;
+    mergeBtn.textContent = 'Merging…';
+    errorEl.classList.add('hidden');
+
+    try {
+      const { PDFDocument } = await getPdfLib();
+      const merged = await PDFDocument.create();
+      for (const item of files) {
+        const src = await PDFDocument.load(item.bytes);
+        const copied = await merged.copyPages(src, src.getPageIndices());
+        copied.forEach((p) => merged.addPage(p));
+      }
+
+      const outBytes = await merged.save();
+      const blob = new Blob([new Uint8Array(outBytes)], { type: 'application/pdf' });
+      const rawName = filenameInput.value.trim() || 'merged-document.pdf';
+      const downloadName = rawName.toLowerCase().endsWith('.pdf') ? rawName : `${rawName}.pdf`;
+
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = downloadName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+
+      resultEl.textContent = `Merged ${files.length} PDFs (${merged.getPageCount()} pages, ${formatBytes(blob.size)}) and started download!`;
+      resultEl.classList.remove('hidden');
+      toast('Merged PDF downloaded!');
+    } catch (err) {
+      errorEl.textContent = err instanceof Error ? err.message : 'Failed to merge PDFs.';
+      errorEl.classList.remove('hidden');
+    } finally {
+      mergeBtn.disabled = files.length < 2;
+      mergeBtn.textContent = 'Merge PDFs & Download';
+    }
+  });
+
+  addMoreBtn.addEventListener('click', () => fileInput.click());
+  clearBtn.addEventListener('click', () => {
+    files.length = 0;
+    errorEl.classList.add('hidden');
+    resultEl.classList.add('hidden');
+    fileInput.value = '';
+    render();
+  });
+
+  dropzone.addEventListener('click', () => fileInput.click());
+  dropzone.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInput.click(); }
+  });
+  fileInput.addEventListener('change', () => {
+    addFiles(fileInput.files);
+    fileInput.value = '';
+  });
+  ['dragenter', 'dragover'].forEach((evt) => {
+    dropzone.addEventListener(evt, (e) => { e.preventDefault(); dropzone.classList.add('dragover'); });
+  });
+  ['dragleave', 'drop'].forEach((evt) => {
+    dropzone.addEventListener(evt, (e) => { e.preventDefault(); dropzone.classList.remove('dragover'); });
+  });
+  dropzone.addEventListener('drop', (e) => addFiles(e.dataTransfer?.files || null));
+</script>

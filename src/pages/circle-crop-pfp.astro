@@ -1,0 +1,798 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ToolPageHeader from '../components/ToolPageHeader.astro';
+import AdSlot from '../components/AdSlot.astro';
+import SeoFaq from '../components/SeoFaq.astro';
+import RelatedTools from '../components/RelatedTools.astro';
+
+const steps = [
+  {
+    title: 'Upload your photo (or try the sample)',
+    text: 'Drop any PNG, JPG, or WebP portrait, logo, or avatar into the preview circle — or tap “Load Sample” to test rings and zoom right away.',
+  },
+  {
+    title: 'Drag to center & zoom smoothly',
+    text: 'Drag directly inside the circle with your mouse or finger to reposition, and use the zoom slider (or mouse wheel) to frame your face cleanly.',
+  },
+  {
+    title: 'Add a solid or gradient border ring',
+    text: 'Stand out on Discord, TikTok, or Instagram with an optional colored or gradient ring, custom ring width, and crisp inner gap.',
+  },
+  {
+    title: 'Export a transparent PNG',
+    text: 'Download your circular avatar with fully transparent corners at 1024×1024, 512×512, 400×400, or 256×256 — zero uploads.',
+  },
+];
+
+const faqs = [
+  {
+    q: 'Does the downloaded PNG have transparent corners?',
+    a: 'Yes. Everything outside the circle (and outside the border ring if enabled) is exported as true alpha transparency so your avatar sits cleanly on dark or light backgrounds.',
+  },
+  {
+    q: 'What size should I export for Discord, TikTok, and Instagram?',
+    a: '512×512 px is sharp and fast for Discord and TikTok profiles. 1024×1024 px gives you extra headroom for high-DPI displays, while 400×400 px matches X/Twitter nicely.',
+  },
+  {
+    q: 'Can I make a Discord / Instagram-style gradient ring?',
+    a: 'Yes. Switch Border Ring to “Gradient”, pick a preset (like Indigo→Pink, Sunset, Emerald, or Gold) or choose your own two hex colors, and adjust ring thickness and inner gap.',
+  },
+  {
+    q: 'Does this upload my photo anywhere?',
+    a: 'Never. Dragging, zooming, border rendering, and PNG export all happen inside your browser using HTML5 Canvas.',
+  },
+  {
+    q: 'Why does the tool show tiny 80px, 40px, and 24px previews?',
+    a: 'Profile pictures look great huge, but most people see them tiny in chat lists and comments. Those live previews help you confirm your face or logo stays recognizable at small sizes.',
+  },
+];
+---
+
+<BaseLayout
+  title="Circle Crop PFP Maker — Avatar Cropper with Border Ring"
+  description="Create transparent circular profile pictures (PFPs) for Discord, TikTok, and Instagram. Drag, zoom, add solid or gradient border rings, and download PNG locally."
+  canonicalPath="/circle-crop-pfp"
+  keywords={[
+    'circle crop pfp',
+    'circle profile picture maker',
+    'discord pfp border maker',
+    'round avatar cropper transparent png',
+  ]}
+>
+  <div class="container">
+    <ToolPageHeader
+      title="Circle Crop PFP Maker"
+      subtitle="Crop crisp circular profile pictures for Discord, TikTok, Instagram, and X — drag to frame, zoom, add a colored or gradient ring, and download a transparent PNG."
+      badge="Transparent PNG"
+      badgeColor="indigo"
+      breadcrumbLabel="Circle Crop PFP Maker"
+    />
+
+    <section class="pfp-layout" aria-label="Circle Crop PFP Maker tool">
+      <!-- Left Preview Stage -->
+      <div class="card card-pad pfp-stage-card">
+        <div class="stage-top-bar">
+          <span class="muted" style="font-size:0.82rem;">Drag inside circle to move · Scroll to zoom</span>
+          <div class="segmented">
+            <button type="button" class="chip-btn active" data-backdrop="checker">Grid</button>
+            <button type="button" class="chip-btn" data-backdrop="dark">Dark</button>
+            <button type="button" class="chip-btn" data-backdrop="light">Light</button>
+          </div>
+        </div>
+
+        <div id="pfp-backdrop" class="pfp-canvas-wrap checker-bg">
+          <canvas id="pfp-canvas" width="512" height="512" aria-label="Interactive circle crop preview"></canvas>
+          <div id="pfp-empty" class="pfp-empty">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <circle cx="12" cy="10" r="3" />
+              <path d="M7 18.6a6 6 0 0 1 10 0" />
+            </svg>
+            <strong>Drop an image here</strong>
+            <span>or tap Upload Photo</span>
+          </div>
+        </div>
+
+        <div class="upload-row">
+          <input id="pfp-input" type="file" accept="image/png,image/jpeg,image/webp,image/avif" class="sr-only" />
+          <button type="button" id="pfp-upload-btn" class="btn btn-primary btn-sm">Upload Photo</button>
+          <button type="button" id="pfp-sample-btn" class="btn btn-secondary btn-sm">Load Sample</button>
+          <button type="button" id="pfp-rotate-btn" class="btn btn-secondary btn-sm">Rotate 90°</button>
+          <button type="button" id="pfp-reset-btn" class="btn btn-ghost btn-sm">Reset Position</button>
+        </div>
+
+        <div class="mini-previews">
+          <span class="control-label" style="margin:0;">Real-size preview</span>
+          <div class="mini-row">
+            <div class="mini-item">
+              <canvas id="mini-80" width="80" height="80"></canvas>
+              <span>80px Profile</span>
+            </div>
+            <div class="mini-item">
+              <canvas id="mini-40" width="40" height="40"></canvas>
+              <span>40px Chat</span>
+            </div>
+            <div class="mini-item">
+              <canvas id="mini-24" width="24" height="24"></canvas>
+              <span>24px Reply</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Controls Panel -->
+      <div class="card card-pad pfp-controls">
+        <div>
+          <label for="pfp-zoom" class="control-label">
+            Zoom: <strong id="pfp-zoom-val">100%</strong>
+          </label>
+          <input id="pfp-zoom" type="range" class="range" min="1" max="3.5" step="0.01" value="1" />
+        </div>
+
+        <div>
+          <span class="control-label">Border ring</span>
+          <div class="segmented" role="group" aria-label="Border ring style">
+            <button type="button" class="chip-btn" data-ring="none">None</button>
+            <button type="button" class="chip-btn" data-ring="solid">Solid</button>
+            <button type="button" class="chip-btn active" data-ring="gradient">Gradient</button>
+          </div>
+        </div>
+
+        <div id="ring-solid-wrap" class="hidden">
+          <label for="ring-color" class="control-label">Ring color</label>
+          <div class="color-row">
+            <input id="ring-color" type="color" value="#6366f1" class="color-input" />
+            <div class="swatch-strip">
+              <button type="button" class="dot-swatch" data-solid="#6366f1" style="background:#6366f1" aria-label="Indigo"></button>
+              <button type="button" class="dot-swatch" data-solid="#10b981" style="background:#10b981" aria-label="Emerald"></button>
+              <button type="button" class="dot-swatch" data-solid="#f43f5e" style="background:#f43f5e" aria-label="Rose"></button>
+              <button type="button" class="dot-swatch" data-solid="#f59e0b" style="background:#f59e0b" aria-label="Amber"></button>
+              <button type="button" class="dot-swatch" data-solid="#ffffff" style="background:#ffffff" aria-label="White"></button>
+            </div>
+          </div>
+        </div>
+
+        <div id="ring-grad-wrap">
+          <span class="control-label">Gradient preset</span>
+          <div class="grad-presets">
+            <button type="button" class="grad-swatch active" data-g1="#6366f1" data-g2="#ec4899" style="background:linear-gradient(135deg,#6366f1,#ec4899)" title="Nitro Pink"></button>
+            <button type="button" class="grad-swatch" data-g1="#f97316" data-g2="#e11d48" style="background:linear-gradient(135deg,#f97316,#e11d48)" title="Sunset"></button>
+            <button type="button" class="grad-swatch" data-g1="#10b981" data-g2="#06b6d4" style="background:linear-gradient(135deg,#10b981,#06b6d4)" title="Mint Cyan"></button>
+            <button type="button" class="grad-swatch" data-g1="#facc15" data-g2="#f97316" style="background:linear-gradient(135deg,#facc15,#f97316)" title="Gold"></button>
+            <button type="button" class="grad-swatch" data-g1="#8b5cf6" data-g2="#3b82f6" style="background:linear-gradient(135deg,#8b5cf6,#3b82f6)" title="Electric"></button>
+          </div>
+          <div class="color-row mt-2">
+            <label class="tiny-picker">
+              <span>Start</span>
+              <input id="grad-c1" type="color" value="#6366f1" class="color-input" />
+            </label>
+            <label class="tiny-picker">
+              <span>End</span>
+              <input id="grad-c2" type="color" value="#ec4899" class="color-input" />
+            </label>
+            <label class="tiny-picker" style="flex:1;">
+              <span>Angle: <strong id="grad-angle-val">135°</strong></span>
+              <input id="grad-angle" type="range" class="range" min="0" max="360" value="135" />
+            </label>
+          </div>
+        </div>
+
+        <div id="ring-size-wrap" class="ring-sliders">
+          <div>
+            <label for="ring-width" class="control-label">
+              Ring thickness: <strong id="ring-width-val">28 px</strong>
+            </label>
+            <input id="ring-width" type="range" class="range" min="4" max="72" value="28" />
+          </div>
+          <div>
+            <label for="ring-gap" class="control-label">
+              Inner gap: <strong id="ring-gap-val">14 px</strong>
+            </label>
+            <input id="ring-gap" type="range" class="range" min="0" max="40" value="14" />
+          </div>
+          <div>
+            <span class="control-label">Gap fill</span>
+            <div class="segmented">
+              <button type="button" class="chip-btn active" data-gapbg="transparent">Transparent</button>
+              <button type="button" class="chip-btn" data-gapbg="#0f172a">Dark</button>
+              <button type="button" class="chip-btn" data-gapbg="#ffffff">White</button>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label for="pfp-size" class="control-label">Export size (PNG)</label>
+          <select id="pfp-size" class="select">
+            <option value="1024">1024 × 1024 px (Ultra Crisp)</option>
+            <option value="512" selected>512 × 512 px (Discord / TikTok)</option>
+            <option value="400">400 × 400 px (X / Twitter)</option>
+            <option value="256">256 × 256 px (Compact)</option>
+          </select>
+        </div>
+
+        <div class="export-row">
+          <button type="button" id="pfp-download-btn" class="btn btn-primary" style="flex:1;">
+            Download Transparent PNG
+          </button>
+          <button type="button" id="pfp-copy-btn" class="btn btn-secondary">
+            Copy
+          </button>
+        </div>
+
+        <AdSlot variant="rectangle" label="Sidebar Slot" slotId="PFP-SIDE-RECT" compact />
+      </div>
+    </section>
+
+    <AdSlot variant="in-article" label="Below-Tool Banner" slotId="PFP-MID-BANNER" />
+
+    <SeoFaq
+      toolName="Circle Crop PFP Maker"
+      howToTitle="How to make a circular profile picture with a border ring"
+      steps={steps}
+      faqs={faqs}
+    />
+
+    <RelatedTools excludeSlug="circle-crop-pfp" />
+  </div>
+</BaseLayout>
+
+<style>
+  .pfp-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(300px, 0.95fr);
+    gap: 24px;
+    align-items: start;
+  }
+
+  @media (max-width: 900px) {
+    .pfp-layout {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .pfp-stage-card {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    align-items: center;
+  }
+
+  .stage-top-bar {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .pfp-canvas-wrap {
+    position: relative;
+    width: 100%;
+    max-width: 400px;
+    aspect-ratio: 1 / 1;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border);
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    padding: 16px;
+  }
+
+  .pfp-canvas-wrap.bg-dark {
+    background: #111827;
+  }
+
+  .pfp-canvas-wrap.bg-light {
+    background: #f8fafc;
+  }
+
+  .pfp-canvas-wrap.dragover {
+    outline: 3px dashed var(--primary);
+    outline-offset: 4px;
+  }
+
+  #pfp-canvas {
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+    cursor: grab;
+    display: block;
+  }
+
+  #pfp-canvas:active {
+    cursor: grabbing;
+  }
+
+  .pfp-empty {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    pointer-events: none;
+    color: var(--text-secondary);
+    text-align: center;
+    padding: 20px;
+  }
+
+  .pfp-empty span {
+    font-size: 0.84rem;
+    color: var(--text-muted);
+  }
+
+  .upload-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .mini-previews {
+    width: 100%;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .mini-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 24px;
+  }
+
+  .mini-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.76rem;
+    color: var(--text-muted);
+  }
+
+  .pfp-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .color-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .color-input {
+    width: 40px;
+    height: 32px;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .swatch-strip,
+  .grad-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .dot-swatch,
+  .grad-swatch {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 2px solid var(--border-strong);
+    padding: 0;
+  }
+
+  .grad-swatch.active {
+    border-color: var(--text);
+    box-shadow: 0 0 0 2px var(--primary-soft);
+  }
+
+  .tiny-picker {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 0.76rem;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  .ring-sliders {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .export-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+</style>
+
+<script>
+  let imgEl: HTMLImageElement | null = null;
+  let zoom = 1;
+  let offsetX = 0; // Normalized relative to canvas size
+  let offsetY = 0;
+  let rotation = 0; // 0, 90, 180, 270
+  let ringMode: 'none' | 'solid' | 'gradient' = 'gradient';
+  let solidColor = '#6366f1';
+  let gradC1 = '#6366f1';
+  let gradC2 = '#ec4899';
+  let gradAngle = 135;
+  let ringWidthPx = 28; // Reference at 1024px output
+  let ringGapPx = 14;   // Reference at 1024px output
+  let gapBg = 'transparent';
+
+  const canvas = document.getElementById('pfp-canvas') as HTMLCanvasElement;
+  const ctx = canvas.getContext('2d')!;
+  const backdrop = document.getElementById('pfp-backdrop') as HTMLDivElement;
+  const emptyEl = document.getElementById('pfp-empty') as HTMLDivElement;
+  const fileInput = document.getElementById('pfp-input') as HTMLInputElement;
+  const uploadBtn = document.getElementById('pfp-upload-btn') as HTMLButtonElement;
+  const sampleBtn = document.getElementById('pfp-sample-btn') as HTMLButtonElement;
+  const rotateBtn = document.getElementById('pfp-rotate-btn') as HTMLButtonElement;
+  const resetBtn = document.getElementById('pfp-reset-btn') as HTMLButtonElement;
+
+  const zoomInput = document.getElementById('pfp-zoom') as HTMLInputElement;
+  const zoomVal = document.getElementById('pfp-zoom-val') as HTMLElement;
+  const ringBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-ring]'));
+  const solidWrap = document.getElementById('ring-solid-wrap') as HTMLDivElement;
+  const gradWrap = document.getElementById('ring-grad-wrap') as HTMLDivElement;
+  const sizeWrap = document.getElementById('ring-size-wrap') as HTMLDivElement;
+  const ringColorInput = document.getElementById('ring-color') as HTMLInputElement;
+  const gradC1Input = document.getElementById('grad-c1') as HTMLInputElement;
+  const gradC2Input = document.getElementById('grad-c2') as HTMLInputElement;
+  const gradAngleInput = document.getElementById('grad-angle') as HTMLInputElement;
+  const gradAngleVal = document.getElementById('grad-angle-val') as HTMLElement;
+  const ringWidthInput = document.getElementById('ring-width') as HTMLInputElement;
+  const ringWidthVal = document.getElementById('ring-width-val') as HTMLElement;
+  const ringGapInput = document.getElementById('ring-gap') as HTMLInputElement;
+  const ringGapVal = document.getElementById('ring-gap-val') as HTMLElement;
+  const sizeSelect = document.getElementById('pfp-size') as HTMLSelectElement;
+  const downloadBtn = document.getElementById('pfp-download-btn') as HTMLButtonElement;
+  const copyBtn = document.getElementById('pfp-copy-btn') as HTMLButtonElement;
+
+  const mini80 = document.getElementById('mini-80') as HTMLCanvasElement;
+  const mini40 = document.getElementById('mini-40') as HTMLCanvasElement;
+  const mini24 = document.getElementById('mini-24') as HTMLCanvasElement;
+
+  const toast = (m: string) =>
+    (window as unknown as { qltToast: (msg: string) => void }).qltToast(m);
+
+  function renderToCanvas(target: HTMLCanvasElement, size: number) {
+    target.width = size;
+    target.height = size;
+    const c = target.getContext('2d');
+    if (!c) return;
+    c.clearRect(0, 0, size, size);
+
+    const cx = size / 2;
+    const cy = size / 2;
+    const outerR = size / 2;
+    const scaleFactor = size / 1024;
+    const rW = ringMode === 'none' ? 0 : ringWidthPx * scaleFactor;
+    const rG = ringMode === 'none' ? 0 : ringGapPx * scaleFactor;
+    const innerR = Math.max(4, outerR - rW - rG);
+
+    // Draw border ring
+    if (ringMode !== 'none' && rW > 0) {
+      c.save();
+      c.beginPath();
+      c.arc(cx, cy, outerR, 0, Math.PI * 2);
+      c.arc(cx, cy, Math.max(0, outerR - rW), 0, Math.PI * 2, true);
+      if (ringMode === 'solid') {
+        c.fillStyle = solidColor;
+      } else {
+        const rad = (gradAngle * Math.PI) / 180;
+        const gx1 = cx - Math.cos(rad) * outerR;
+        const gy1 = cy - Math.sin(rad) * outerR;
+        const gx2 = cx + Math.cos(rad) * outerR;
+        const gy2 = cy + Math.sin(rad) * outerR;
+        const grad = c.createLinearGradient(gx1, gy1, gx2, gy2);
+        grad.addColorStop(0, gradC1);
+        grad.addColorStop(1, gradC2);
+        c.fillStyle = grad;
+      }
+      c.fill('evenodd');
+      c.restore();
+    }
+
+    // Optional gap background
+    if (ringMode !== 'none' && rG > 0 && gapBg !== 'transparent') {
+      c.save();
+      c.beginPath();
+      c.arc(cx, cy, outerR - rW, 0, Math.PI * 2);
+      c.fillStyle = gapBg;
+      c.fill();
+      c.restore();
+    }
+
+    // Draw clipped inner photo
+    if (imgEl) {
+      c.save();
+      c.beginPath();
+      c.arc(cx, cy, innerR, 0, Math.PI * 2);
+      c.closePath();
+      c.clip();
+
+      const iw = imgEl.naturalWidth;
+      const ih = imgEl.naturalHeight;
+      const rotated = rotation % 180 !== 0;
+      const effW = rotated ? ih : iw;
+      const effH = rotated ? iw : ih;
+      const baseScale = Math.max((innerR * 2) / effW, (innerR * 2) / effH);
+      const totalScale = baseScale * zoom;
+
+      c.translate(cx + offsetX * size, cy + offsetY * size);
+      c.rotate((rotation * Math.PI) / 180);
+      c.scale(totalScale, totalScale);
+      c.drawImage(imgEl, -iw / 2, -ih / 2, iw, ih);
+      c.restore();
+    } else if (target === canvas) {
+      // subtle guide circle when empty
+      c.save();
+      c.beginPath();
+      c.arc(cx, cy, innerR, 0, Math.PI * 2);
+      c.strokeStyle = 'rgba(148,163,184,0.45)';
+      c.lineWidth = Math.max(2, size * 0.005);
+      c.setLineDash([10, 8]);
+      c.stroke();
+      c.restore();
+    }
+  }
+
+  function redraw() {
+    renderToCanvas(canvas, 512);
+    [mini80, mini40, mini24].forEach((m) => {
+      const mctx = m.getContext('2d');
+      if (!mctx) return;
+      mctx.clearRect(0, 0, m.width, m.height);
+      mctx.drawImage(canvas, 0, 0, m.width, m.height);
+    });
+    emptyEl.classList.toggle('hidden', !!imgEl);
+    zoomVal.textContent = `${Math.round(zoom * 100)}%`;
+    gradAngleVal.textContent = `${gradAngle}°`;
+    ringWidthVal.textContent = `${ringWidthPx} px`;
+    ringGapVal.textContent = `${ringGapPx} px`;
+  }
+
+  function syncRingUI() {
+    ringBtns.forEach((b) => b.classList.toggle('active', b.dataset.ring === ringMode));
+    solidWrap.classList.toggle('hidden', ringMode !== 'solid');
+    gradWrap.classList.toggle('hidden', ringMode !== 'gradient');
+    sizeWrap.classList.toggle('hidden', ringMode === 'none');
+    redraw();
+  }
+
+  function loadImageUrl(url: string, revokeAfter = false) {
+    const img = new Image();
+    img.onload = () => {
+      imgEl = img;
+      zoom = 1;
+      offsetX = 0;
+      offsetY = 0;
+      rotation = 0;
+      zoomInput.value = '1';
+      if (revokeAfter) URL.revokeObjectURL(url);
+      redraw();
+    };
+    img.src = url;
+  }
+
+  function loadFile(file: File | undefined) {
+    if (!file || !file.type.startsWith('image/')) {
+      toast('Please upload a PNG, JPG, or WebP image.');
+      return;
+    }
+    loadImageUrl(URL.createObjectURL(file), true);
+  }
+
+  function loadSample() {
+    const c = document.createElement('canvas');
+    c.width = 800;
+    c.height = 800;
+    const g = c.getContext('2d')!;
+    const bg = g.createLinearGradient(0, 0, 800, 800);
+    bg.addColorStop(0, '#312e81');
+    bg.addColorStop(0.5, '#4f46e5');
+    bg.addColorStop(1, '#0ea5e9');
+    g.fillStyle = bg;
+    g.fillRect(0, 0, 800, 800);
+    // Stylish minimal avatar illustration
+    g.fillStyle = 'rgba(255,255,255,0.16)';
+    g.beginPath(); g.arc(620, 180, 200, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#fde68a';
+    g.beginPath(); g.arc(400, 320, 140, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#0f172a';
+    g.beginPath(); g.arc(400, 720, 260, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#34d399';
+    g.font = '800 54px system-ui, sans-serif';
+    g.textAlign = 'center';
+    g.fillText('QLT', 400, 610);
+    loadImageUrl(c.toDataURL('image/png'));
+  }
+
+  // Dragging (Pointer Events for mouse + touch)
+  let dragging = false;
+  let lastX = 0;
+  let lastY = 0;
+
+  canvas.addEventListener('pointerdown', (e) => {
+    if (!imgEl) return;
+    dragging = true;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    canvas.setPointerCapture(e.pointerId);
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    if (!dragging || !imgEl) return;
+    const rect = canvas.getBoundingClientRect();
+    const dx = (e.clientX - lastX) / rect.width;
+    const dy = (e.clientY - lastY) / rect.height;
+    offsetX = Math.max(-0.9, Math.min(0.9, offsetX + dx));
+    offsetY = Math.max(-0.9, Math.min(0.9, offsetY + dy));
+    lastX = e.clientX;
+    lastY = e.clientY;
+    redraw();
+  });
+
+  const endDrag = () => { dragging = false; };
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', endDrag);
+
+  canvas.addEventListener('wheel', (e) => {
+    if (!imgEl) return;
+    e.preventDefault();
+    zoom = Math.max(1, Math.min(3.5, zoom - e.deltaY * 0.0015));
+    zoomInput.value = zoom.toFixed(2);
+    redraw();
+  }, { passive: false });
+
+  // Controls
+  uploadBtn.addEventListener('click', () => fileInput.click());
+  fileInput.addEventListener('change', () => {
+    loadFile(fileInput.files?.[0]);
+    fileInput.value = '';
+  });
+  sampleBtn.addEventListener('click', loadSample);
+  rotateBtn.addEventListener('click', () => {
+    rotation = (rotation + 90) % 360;
+    redraw();
+  });
+  resetBtn.addEventListener('click', () => {
+    zoom = 1;
+    offsetX = 0;
+    offsetY = 0;
+    rotation = 0;
+    zoomInput.value = '1';
+    redraw();
+  });
+
+  zoomInput.addEventListener('input', () => {
+    zoom = parseFloat(zoomInput.value);
+    redraw();
+  });
+
+  ringBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      ringMode = (btn.dataset.ring as 'none' | 'solid' | 'gradient') || 'none';
+      syncRingUI();
+    });
+  });
+
+  ringColorInput.addEventListener('input', () => { solidColor = ringColorInput.value; redraw(); });
+  document.querySelectorAll<HTMLButtonElement>('[data-solid]').forEach((b) =>
+    b.addEventListener('click', () => {
+      solidColor = b.dataset.solid || '#6366f1';
+      ringColorInput.value = solidColor;
+      redraw();
+    })
+  );
+
+  const gradSwatches = Array.from(document.querySelectorAll<HTMLButtonElement>('.grad-swatch'));
+  gradSwatches.forEach((b) =>
+    b.addEventListener('click', () => {
+      gradC1 = b.dataset.g1 || '#6366f1';
+      gradC2 = b.dataset.g2 || '#ec4899';
+      gradC1Input.value = gradC1;
+      gradC2Input.value = gradC2;
+      gradSwatches.forEach((x) => x.classList.toggle('active', x === b));
+      redraw();
+    })
+  );
+  gradC1Input.addEventListener('input', () => { gradC1 = gradC1Input.value; redraw(); });
+  gradC2Input.addEventListener('input', () => { gradC2 = gradC2Input.value; redraw(); });
+  gradAngleInput.addEventListener('input', () => { gradAngle = parseInt(gradAngleInput.value, 10); redraw(); });
+
+  ringWidthInput.addEventListener('input', () => { ringWidthPx = parseInt(ringWidthInput.value, 10); redraw(); });
+  ringGapInput.addEventListener('input', () => { ringGapPx = parseInt(ringGapInput.value, 10); redraw(); });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-gapbg]').forEach((b) =>
+    b.addEventListener('click', () => {
+      gapBg = b.dataset.gapbg || 'transparent';
+      document.querySelectorAll('[data-gapbg]').forEach((x) => x.classList.toggle('active', x === b));
+      redraw();
+    })
+  );
+
+  document.querySelectorAll<HTMLButtonElement>('[data-backdrop]').forEach((b) =>
+    b.addEventListener('click', () => {
+      const mode = b.dataset.backdrop;
+      document.querySelectorAll('[data-backdrop]').forEach((x) => x.classList.toggle('active', x === b));
+      backdrop.classList.remove('checker-bg', 'bg-dark', 'bg-light');
+      if (mode === 'dark') backdrop.classList.add('bg-dark');
+      else if (mode === 'light') backdrop.classList.add('bg-light');
+      else backdrop.classList.add('checker-bg');
+    })
+  );
+
+  async function buildExportBlob(): Promise<Blob> {
+    const outSize = parseInt(sizeSelect.value, 10) || 512;
+    const off = document.createElement('canvas');
+    renderToCanvas(off, outSize);
+    return new Promise((res, rej) =>
+      off.toBlob((b) => (b ? res(b) : rej(new Error('Export failed'))), 'image/png')
+    );
+  }
+
+  downloadBtn.addEventListener('click', async () => {
+    if (!imgEl) {
+      toast('Upload a photo or tap Load Sample first.');
+      return;
+    }
+    const blob = await buildExportBlob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `circle-pfp-${sizeSelect.value}px.png`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    toast('Transparent PNG downloaded!');
+  });
+
+  copyBtn.addEventListener('click', async () => {
+    if (!imgEl) {
+      toast('Upload a photo or tap Load Sample first.');
+      return;
+    }
+    try {
+      const blob = await buildExportBlob();
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+      toast('Copied PFP to clipboard!');
+    } catch {
+      toast('Copy unavailable — use Download PNG.');
+    }
+  });
+
+  ['dragenter', 'dragover'].forEach((evt) => {
+    backdrop.addEventListener(evt, (e) => {
+      e.preventDefault();
+      backdrop.classList.add('dragover');
+    });
+  });
+  ['dragleave', 'drop'].forEach((evt) => {
+    backdrop.addEventListener(evt, (e) => {
+      e.preventDefault();
+      backdrop.classList.remove('dragover');
+    });
+  });
+  backdrop.addEventListener('drop', (e) => loadFile(e.dataTransfer?.files?.[0]));
+
+  syncRingUI();
+</script>

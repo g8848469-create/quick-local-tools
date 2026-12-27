@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { TOOLS } from '../data/tools';
+---
+
+<BaseLayout title="Page Not Found" noindex={true}>
+  <section class="prose-page" style="text-align: center;">
+    <div class="container container-prose">
+      <span class="pill pill-indigo mb-3">404 Error</span>
+      <h1 style="font-size: clamp(2.2rem, 5vw, 3.2rem); margin-bottom: 12px;">Page not found</h1>
+      <p class="secondary" style="font-size: 1.05rem; margin-bottom: 24px;">
+        That link doesn’t exist or may have moved. Jump back to a tool below:
+      </p>
+      <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;">
+        <a href="/" class="btn btn-primary">Go Home</a>
+        {TOOLS.map((t) => (
+          <a href={t.href} class="btn btn-secondary">{t.shortTitle}</a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

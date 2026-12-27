@@ -1,0 +1,201 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../data/tools';
+---
+
+<BaseLayout
+  title="Contact"
+  description={`Get in touch with ${SITE.name} to report a bug, suggest a new browser tool, or ask a question.`}
+  canonicalPath="/contact"
+>
+  <article class="prose-page">
+    <div class="container container-prose">
+      <div class="prose-header">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="/">Home</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">Contact</span>
+        </nav>
+        <h1>Contact</h1>
+        <p>
+          Found a bug, want to suggest a new local tool, or have a sponsorship inquiry? Drop us a
+          note below.
+        </p>
+      </div>
+
+      <div class="contact-grid">
+        <div class="card card-pad">
+          <form id="contact-form" class="contact-form" novalidate>
+            <div>
+              <label for="c-topic" class="control-label">Topic</label>
+              <select id="c-topic" class="select">
+                <option value="Tool Suggestion">Suggest a new tool</option>
+                <option value="Bug Report">Report a bug</option>
+                <option value="General Feedback">General feedback</option>
+                <option value="Sponsorship / Business">Sponsorship / business</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="c-name" class="control-label">Your name (optional)</label>
+              <input id="c-name" type="text" class="input" placeholder="Alex" />
+            </div>
+
+            <div>
+              <label for="c-message" class="control-label">Message</label>
+              <textarea
+                id="c-message"
+                class="textarea"
+                placeholder="Tell us what tool you'd love to see or describe the issue (browser + OS helps)..."
+                required
+              ></textarea>
+            </div>
+
+            <div class="alert">
+              Because QuickLocalTools is a 100% static site with no backend database, submitting
+              opens your default email app with a pre-filled message — or use the copy button below.
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">Open in Email App</button>
+              <button type="button" id="copy-msg-btn" class="btn btn-secondary">
+                Copy Message
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <aside class="contact-side">
+          <div class="card card-pad">
+            <h2 style="font-size: 1.05rem; margin-bottom: 8px;">Direct Email</h2>
+            <p class="secondary" style="font-size: 0.92rem; margin-bottom: 12px;">
+              Prefer sending directly? Copy our address or click to compose:
+            </p>
+            <a href={`mailto:${SITE.email}`} class="email-pill">
+              {SITE.email}
+            </a>
+            <button type="button" id="copy-email-btn" class="btn btn-ghost btn-sm mt-2">
+              Copy email address
+            </button>
+          </div>
+
+          <div class="card card-pad">
+            <h2 style="font-size: 1.05rem; margin-bottom: 8px;">Helpful bug report details</h2>
+            <ul class="tips-list">
+              <li>Which tool page you were on</li>
+              <li>Browser &amp; device (e.g., Chrome on macOS, Safari on iOS)</li>
+              <li>File type &amp; approximate size (never send private files)</li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .contact-grid {
+    display: grid;
+    grid-template-columns: 1.45fr 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+
+  @media (max-width: 760px) {
+    .contact-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .contact-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .contact-side {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .email-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--primary-soft);
+    border: 1px solid var(--primary-border);
+    color: var(--primary);
+    font-weight: 600;
+    font-size: 0.9rem;
+    word-break: break-all;
+  }
+
+  .tips-list {
+    margin: 0;
+    padding-left: 18px;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+</style>
+
+<script define:vars={{ email: SITE.email }}>
+  const form = document.getElementById('contact-form');
+  const topicEl = document.getElementById('c-topic');
+  const nameEl = document.getElementById('c-name');
+  const msgEl = document.getElementById('c-message');
+  const copyMsgBtn = document.getElementById('copy-msg-btn');
+  const copyEmailBtn = document.getElementById('copy-email-btn');
+
+  function buildBody() {
+    const name = nameEl.value.trim();
+    const message = msgEl.value.trim();
+    const lines = [];
+    if (name) lines.push(`From: ${name}`, '');
+    lines.push(message || '(Write your message here)');
+    return lines.join('\n');
+  }
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const message = msgEl.value.trim();
+    if (!message) {
+      msgEl.focus();
+      window.qltToast('Please enter a short message first.');
+      return;
+    }
+    const subject = `[QuickLocalTools] ${topicEl.value}`;
+    const body = buildBody();
+    const mailto = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    window.location.href = mailto;
+  });
+
+  copyMsgBtn.addEventListener('click', async () => {
+    const text = `To: ${email}\nSubject: [QuickLocalTools] ${topicEl.value}\n\n${buildBody()}`;
+    try {
+      await navigator.clipboard.writeText(text);
+      window.qltToast('Message copied to clipboard!');
+    } catch {
+      window.qltToast('Could not copy automatically.');
+    }
+  });
+
+  copyEmailBtn.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(email);
+      window.qltToast('Email address copied!');
+    } catch {
+      window.qltToast('Copy failed — email is ' + email);
+    }
+  });
+</script>

@@ -1,0 +1,526 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ToolPageHeader from '../components/ToolPageHeader.astro';
+import AdSlot from '../components/AdSlot.astro';
+import SeoFaq from '../components/SeoFaq.astro';
+import RelatedTools from '../components/RelatedTools.astro';
+
+const steps = [
+  {
+    title: 'Paste or write your caption',
+    text: 'Type directly in the editor or paste a draft from Notion, Google Docs, or Notes — nothing is sent to any server.',
+  },
+  {
+    title: 'Check live platform progress bars',
+    text: 'Watch real-time limits for X/Twitter (280), TikTok (2,200), Instagram (2,200 + 30-hashtag tracker), YouTube Title (100), and YouTube Description (5,000).',
+  },
+  {
+    title: 'Clean up duplicate hashtags',
+    text: 'Repeated hashtags are highlighted automatically. Tap “Remove Duplicate Hashtags” to deduplicate your caption in one click while keeping your formatting.',
+  },
+  {
+    title: 'Copy & post',
+    text: 'Tap “Copy Text” and paste your polished caption straight into TikTok, Instagram, YouTube Studio, or X.',
+  },
+];
+
+const faqs = [
+  {
+    q: 'What are the current character limits for TikTok, Instagram, YouTube, and X?',
+    a: 'Standard limits tracked here are X/Twitter: 280 characters (free accounts), TikTok: 2,200 characters (expanded up to 4,000 in some regions), Instagram caption: 2,200 characters and 30 hashtags, YouTube Title: 100 characters, and YouTube Description: 5,000 characters.',
+  },
+  {
+    q: 'How does Remove Duplicate Hashtags work?',
+    a: 'It scans your caption for #hashtags case-insensitively (so #Travel and #travel count as duplicates), keeps the first occurrence, removes repeats, and cleans up leftover extra spaces while keeping your line breaks intact.',
+  },
+  {
+    q: 'Are emojis and spaces counted?',
+    a: 'We show both Characters (with spaces) and Characters (without spaces). Note that some platforms count multi-codepoint emojis slightly differently than JavaScript string length, so leaving a small buffer near the limit is smart.',
+  },
+  {
+    q: 'Is my draft caption saved or sent anywhere?',
+    a: 'No. Everything runs instantly in memory inside your browser tab — nothing is uploaded, logged, or stored on a server.',
+  },
+  {
+    q: 'Why does Instagram have a 30-hashtag tracker?',
+    a: 'Instagram strictly enforces a maximum of 30 hashtags per post or Reel. If you include 31 or more, Instagram may strip your entire caption on upload.',
+  },
+];
+---
+
+<BaseLayout
+  title="Caption, Word & Hashtag Counter — TikTok, IG, YT & X"
+  description="Live social media caption, character, word, and hashtag counter with progress bars for TikTok, Instagram (30-tag tracker), YouTube Title/Description, and X/Twitter. Remove duplicate hashtags in one click."
+  canonicalPath="/caption-character-counter"
+  keywords={[
+    'caption character counter',
+    'instagram hashtag counter 30',
+    'tiktok caption limit checker',
+    'youtube title description character counter',
+    'twitter character counter',
+  ]}
+>
+  <div class="container">
+    <ToolPageHeader
+      title="Caption, Word & Hashtag Counter"
+      subtitle="Check live character, word, line, and #hashtag counts against TikTok, Instagram (30-tag tracker), YouTube Title/Description, and X/Twitter limits — with one-click duplicate hashtag removal."
+      badge="Live Limits"
+      badgeColor="emerald"
+      breadcrumbLabel="Caption Counter"
+    />
+
+    <section class="cc-layout" aria-label="Social media caption counter tool">
+      <!-- Editor Column -->
+      <div class="card card-pad cc-editor-card">
+        <div class="cc-stats-grid" aria-live="polite">
+          <div class="stat-tile">
+            <span class="stat-label">Characters</span>
+            <strong id="st-chars" class="stat-num">0</strong>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-label">No Spaces</span>
+            <strong id="st-nospace" class="stat-num">0</strong>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-label">Words</span>
+            <strong id="st-words" class="stat-num">0</strong>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-label">Lines</span>
+            <strong id="st-lines" class="stat-num">0</strong>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-label">Hashtags</span>
+            <strong id="st-tags" class="stat-num">0</strong>
+          </div>
+        </div>
+
+        <label for="cc-text" class="sr-only">Caption text</label>
+        <textarea
+          id="cc-text"
+          class="textarea cc-textarea"
+          placeholder="Paste or type your TikTok, Instagram, YouTube, or X caption here…&#10;&#10;Example: Check out our new editing workflow! #editing #creator #tips #creator"
+        ></textarea>
+
+        <div class="cc-actions">
+          <button type="button" id="cc-copy-btn" class="btn btn-primary btn-sm">Copy Text</button>
+          <button type="button" id="cc-dedupe-btn" class="btn btn-secondary btn-sm">
+            Remove Duplicate Hashtags
+          </button>
+          <button type="button" id="cc-sample-btn" class="btn btn-ghost btn-sm">Load Sample</button>
+          <button type="button" id="cc-clear-btn" class="btn btn-danger-ghost btn-sm">Clear</button>
+        </div>
+
+        <div id="cc-tags-section" class="cc-tags-box hidden">
+          <div class="cc-tags-head">
+            <strong style="font-size:0.86rem;">Detected hashtags</strong>
+            <span id="cc-dupe-badge" class="pill pill-amber hidden"></span>
+          </div>
+          <div id="cc-tags-list" class="cc-tags-list"></div>
+        </div>
+      </div>
+
+      <!-- Platform Limits Column -->
+      <div class="card card-pad cc-limits-card">
+        <h2 style="font-size:1.08rem; font-weight:750; margin-bottom:4px;">Platform limits</h2>
+        <p class="muted" style="font-size:0.82rem; margin-bottom:16px;">
+          Bars turn amber at 85% and red when over the limit.
+        </p>
+
+        <div class="limits-list">
+          <div class="limit-item" data-limit="280" data-type="chars" id="lim-x">
+            <div class="limit-head">
+              <strong>X / Twitter</strong>
+              <span class="limit-count">0 / 280</span>
+            </div>
+            <div class="limit-track"><div class="limit-fill"></div></div>
+            <span class="limit-note">280 remaining</span>
+          </div>
+
+          <div class="limit-item" data-limit="2200" data-type="chars" id="lim-tiktok">
+            <div class="limit-head">
+              <strong>TikTok Caption</strong>
+              <span class="limit-count">0 / 2,200</span>
+            </div>
+            <div class="limit-track"><div class="limit-fill"></div></div>
+            <span class="limit-note">2,200 remaining (some regions allow 4,000)</span>
+          </div>
+
+          <div class="limit-item" data-limit="2200" data-type="chars" id="lim-ig">
+            <div class="limit-head">
+              <strong>Instagram Caption</strong>
+              <span class="limit-count">0 / 2,200</span>
+            </div>
+            <div class="limit-track"><div class="limit-fill"></div></div>
+            <span class="limit-note">First ~125 chars show before “more”</span>
+          </div>
+
+          <div class="limit-item" data-limit="30" data-type="tags" id="lim-ig-tags">
+            <div class="limit-head">
+              <strong>Instagram Hashtags</strong>
+              <span class="limit-count">0 / 30 tags</span>
+            </div>
+            <div class="limit-track"><div class="limit-fill"></div></div>
+            <span class="limit-note">30 hashtags remaining</span>
+          </div>
+
+          <div class="limit-item" data-limit="100" data-type="chars" id="lim-yt-title">
+            <div class="limit-head">
+              <strong>YouTube Title</strong>
+              <span class="limit-count">0 / 100</span>
+            </div>
+            <div class="limit-track"><div class="limit-fill"></div></div>
+            <span class="limit-note">Aim for ~55–65 chars to avoid truncation</span>
+          </div>
+
+          <div class="limit-item" data-limit="5000" data-type="chars" id="lim-yt-desc">
+            <div class="limit-head">
+              <strong>YouTube Description</strong>
+              <span class="limit-count">0 / 5,000</span>
+            </div>
+            <div class="limit-track"><div class="limit-fill"></div></div>
+            <span class="limit-note">5,000 remaining</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <AdSlot variant="leaderboard" label="Below-Tool Banner" slotId="COUNTER-MID-BANNER" />
+
+    <SeoFaq
+      toolName="Caption, Word & Hashtag Counter"
+      howToTitle="How to check caption limits and clean hashtags"
+      steps={steps}
+      faqs={faqs}
+    />
+
+    <RelatedTools excludeSlug="caption-character-counter" />
+  </div>
+</BaseLayout>
+
+<style>
+  .cc-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(290px, 0.9fr);
+    gap: 22px;
+    align-items: start;
+  }
+
+  @media (max-width: 900px) {
+    .cc-layout {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .cc-editor-card {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .cc-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+  }
+
+  @media (max-width: 580px) {
+    .cc-stats-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .stat-tile {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface-muted);
+    padding: 10px 8px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .stat-label {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  .stat-num {
+    font-size: 1.28rem;
+    font-weight: 800;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cc-textarea {
+    min-height: 250px;
+    font-size: 0.96rem;
+    line-height: 1.6;
+  }
+
+  .cc-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .cc-tags-box {
+    border-top: 1px solid var(--border);
+    padding-top: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .cc-tags-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .cc-tags-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  :global(.tag-chip) {
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--primary-border);
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+
+  :global(.tag-chip.dupe) {
+    border-color: var(--amber-border);
+    background: var(--amber-soft);
+    color: var(--amber);
+  }
+
+  .limits-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .limit-item {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .limit-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.88rem;
+  }
+
+  .limit-count {
+    font-size: 0.82rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-secondary);
+  }
+
+  .limit-track {
+    width: 100%;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--bg-subtle);
+    overflow: hidden;
+  }
+
+  .limit-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: var(--emerald);
+    transition: width 0.15s ease, background-color 0.15s ease;
+  }
+
+  .limit-item.warn .limit-fill {
+    background: var(--amber);
+  }
+
+  .limit-item.over .limit-fill {
+    background: var(--danger);
+  }
+
+  .limit-item.over .limit-count {
+    color: var(--danger);
+  }
+
+  .limit-note {
+    font-size: 0.76rem;
+    color: var(--text-muted);
+  }
+</style>
+
+<script>
+  const HASHTAG_RE = /#[\p{L}\p{N}_]+/gu;
+
+  const textEl = document.getElementById('cc-text') as HTMLTextAreaElement;
+  const stChars = document.getElementById('st-chars') as HTMLElement;
+  const stNoSpace = document.getElementById('st-nospace') as HTMLElement;
+  const stWords = document.getElementById('st-words') as HTMLElement;
+  const stLines = document.getElementById('st-lines') as HTMLElement;
+  const stTags = document.getElementById('st-tags') as HTMLElement;
+
+  const tagsSection = document.getElementById('cc-tags-section') as HTMLDivElement;
+  const tagsList = document.getElementById('cc-tags-list') as HTMLDivElement;
+  const dupeBadge = document.getElementById('cc-dupe-badge') as HTMLElement;
+
+  const copyBtn = document.getElementById('cc-copy-btn') as HTMLButtonElement;
+  const dedupeBtn = document.getElementById('cc-dedupe-btn') as HTMLButtonElement;
+  const sampleBtn = document.getElementById('cc-sample-btn') as HTMLButtonElement;
+  const clearBtn = document.getElementById('cc-clear-btn') as HTMLButtonElement;
+
+  const limitItems = Array.from(document.querySelectorAll<HTMLDivElement>('.limit-item'));
+
+  const toast = (m: string) =>
+    (window as unknown as { qltToast: (msg: string) => void }).qltToast(m);
+
+  function fmt(n: number): string {
+    return n.toLocaleString();
+  }
+
+  function update() {
+    const raw = textEl.value;
+    const chars = raw.length;
+    const noSpace = raw.replace(/\s+/g, '').length;
+    const words = raw.trim() ? raw.trim().split(/\s+/).length : 0;
+    const lines = raw.length === 0 ? 0 : raw.split(/\r\n|\r|\n/).length;
+    const tags = raw.match(HASHTAG_RE) || [];
+
+    stChars.textContent = fmt(chars);
+    stNoSpace.textContent = fmt(noSpace);
+    stWords.textContent = fmt(words);
+    stLines.textContent = fmt(lines);
+    stTags.textContent = fmt(tags.length);
+
+    // Track duplicates case-insensitively
+    const seen = new Map<string, number>();
+    let dupeCount = 0;
+    tags.forEach((t) => {
+      const key = t.toLowerCase();
+      const prev = seen.get(key) || 0;
+      if (prev >= 1) dupeCount += 1;
+      seen.set(key, prev + 1);
+    });
+
+    if (tags.length === 0) {
+      tagsSection.classList.add('hidden');
+    } else {
+      tagsSection.classList.remove('hidden');
+      tagsList.innerHTML = '';
+      const added = new Set<string>();
+      tags.forEach((tag) => {
+        const key = tag.toLowerCase();
+        const isDupe = added.has(key);
+        added.add(key);
+        const span = document.createElement('span');
+        span.className = `tag-chip${isDupe ? ' dupe' : ''}`;
+        span.textContent = isDupe ? `${tag} (dup)` : tag;
+        tagsList.appendChild(span);
+      });
+      if (dupeCount > 0) {
+        dupeBadge.classList.remove('hidden');
+        dupeBadge.textContent = `${dupeCount} duplicate${dupeCount > 1 ? 's' : ''}`;
+      } else {
+        dupeBadge.classList.add('hidden');
+      }
+    }
+
+    // Update platform bars
+    limitItems.forEach((el) => {
+      const limit = parseInt(el.dataset.limit || '100', 10);
+      const type = el.dataset.type || 'chars';
+      const val = type === 'tags' ? tags.length : chars;
+      const pct = Math.min(100, (val / limit) * 100);
+      const fill = el.querySelector('.limit-fill') as HTMLDivElement;
+      const countEl = el.querySelector('.limit-count') as HTMLElement;
+      const noteEl = el.querySelector('.limit-note') as HTMLElement;
+
+      fill.style.width = `${pct}%`;
+      el.classList.toggle('over', val > limit);
+      el.classList.toggle('warn', val <= limit && val >= limit * 0.85);
+
+      const suffix = type === 'tags' ? ' tags' : '';
+      countEl.textContent = `${fmt(val)} / ${fmt(limit)}${suffix}`;
+
+      const diff = limit - val;
+      if (diff >= 0) {
+        noteEl.textContent = `${fmt(diff)}${suffix} remaining`;
+      } else {
+        noteEl.textContent = `${fmt(Math.abs(diff))}${suffix} over limit`;
+      }
+    });
+  }
+
+  dedupeBtn.addEventListener('click', () => {
+    const raw = textEl.value;
+    if (!raw) {
+      toast('Enter some text first.');
+      return;
+    }
+    const seen = new Set<string>();
+    let removed = 0;
+    const cleaned = raw
+      .replace(HASHTAG_RE, (match) => {
+        const key = match.toLowerCase();
+        if (seen.has(key)) {
+          removed += 1;
+          return '';
+        }
+        seen.add(key);
+        return match;
+      })
+      .replace(/[ \t]{2,}/g, ' ')
+      .replace(/ +(\r?\n)/g, '$1')
+      .trimEnd();
+
+    if (removed === 0) {
+      toast('No duplicate hashtags found!');
+      return;
+    }
+    textEl.value = cleaned;
+    update();
+    toast(`Removed ${removed} duplicate hashtag${removed > 1 ? 's' : ''}!`);
+  });
+
+  copyBtn.addEventListener('click', async () => {
+    if (!textEl.value) {
+      toast('Nothing to copy yet.');
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(textEl.value);
+      toast('Caption copied to clipboard!');
+    } catch {
+      toast('Copy failed — select and copy manually.');
+    }
+  });
+
+  sampleBtn.addEventListener('click', () => {
+    textEl.value =
+      'Stop wasting time on slow upload converters! 🚀\n\nEverything in our new toolkit runs 100% locally right inside your browser — zero uploads, zero watermarks, instant downloads.\n\nWhich tool would save you the most time? Drop a comment below!\n\n#creatortips #videoediting #productivity #shorts #reels #CreatorTips #socialmedia #editing';
+    update();
+  });
+
+  clearBtn.addEventListener('click', () => {
+    textEl.value = '';
+    update();
+    textEl.focus();
+  });
+
+  textEl.addEventListener('input', update);
+  update();
+</script>

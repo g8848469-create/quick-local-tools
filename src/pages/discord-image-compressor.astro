@@ -1,0 +1,844 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ToolPageHeader from '../components/ToolPageHeader.astro';
+import AdSlot from '../components/AdSlot.astro';
+import SeoFaq from '../components/SeoFaq.astro';
+import RelatedTools from '../components/RelatedTools.astro';
+
+const steps = [
+  {
+    title: 'Pick your target file size',
+    text: 'Select the 10 MB Discord Free preset, another quick preset (8 MB, 5 MB, 2 MB, 1 MB), or enter a custom MB target.',
+  },
+  {
+    title: 'Drop your PNG, JPG, or WebP',
+    text: 'Drag and drop one or multiple images into the drop zone, or tap to browse files from your phone or computer.',
+  },
+  {
+    title: 'Review & tweak if needed',
+    text: 'Check the compressed size, percentage saved, and dimensions. Switch output format to WebP or JPEG for even smaller files.',
+  },
+  {
+    title: 'Download or copy instantly',
+    text: 'Save the compressed image or copy it straight to your clipboard and paste it into Discord — zero uploads ever happened.',
+  },
+];
+
+const faqs = [
+  {
+    q: 'What is Discord’s image upload limit for free users?',
+    a: 'Discord’s free tier supports file uploads up to 10 MB per file (previously 8 MB). Our default preset aims slightly under 10 MB so your compressed image reliably clears Discord’s check whether measured in decimal MB or binary MiB.',
+  },
+  {
+    q: 'Are my images uploaded to a server?',
+    a: 'No. Compression runs 100% inside your browser using the browser-image-compression library and a local Web Worker. Your images stay on your device the entire time.',
+  },
+  {
+    q: 'Why is my large PNG still big after compression?',
+    a: 'PNG is a lossless format, so hitting a strict MB target with PNG requires lowering pixel dimensions. For screenshots, memes, or artwork that need to stay sharp under 10 MB, switching the output format to WebP or JPEG usually delivers dramatically smaller files at higher resolution.',
+  },
+  {
+    q: 'Can I compress multiple images at once?',
+    a: 'Yes. You can drop multiple PNG, JPG, or WebP files at once and each one is compressed sequentially with its own progress bar, size comparison, and download button.',
+  },
+  {
+    q: 'Does compression work on mobile phones?',
+    a: 'Yes. The tool works in modern mobile browsers including Safari on iOS and Chrome on Android. Very large multi-megapixel photos may take a few extra seconds on older phones.',
+  },
+];
+---
+
+<BaseLayout
+  title="Discord Image Compressor — Compress Under 10MB Locally"
+  description="Free browser-based Discord image compressor. Shrink PNG, JPG, and WebP images under 10 MB (or any custom MB target) right in your browser with zero uploads."
+  canonicalPath="/discord-image-compressor"
+  keywords={[
+    'discord image compressor',
+    'compress image under 10mb',
+    'shrink png for discord',
+    'reduce image size browser',
+    'no upload image compressor',
+  ]}
+>
+  <div class="container">
+    <ToolPageHeader
+      title="Discord Image Compressor"
+      subtitle="Shrink PNG, JPG, and WebP images under 10 MB — or any custom MB target — right in your browser using browser-image-compression. Zero uploads, zero quality guesswork."
+      badge="Under 10 MB"
+      badgeColor="indigo"
+      breadcrumbLabel="Discord Image Compressor"
+    />
+
+    <section class="card card-pad tool-workspace" aria-label="Discord Image Compressor tool">
+      <div class="controls-grid">
+        <div class="control-block">
+          <span class="control-label">Target max size</span>
+          <div class="segmented" role="group" aria-label="Target file size presets">
+            <button type="button" class="chip-btn active" data-preset="10">10 MB (Discord)</button>
+            <button type="button" class="chip-btn" data-preset="8">8 MB</button>
+            <button type="button" class="chip-btn" data-preset="5">5 MB</button>
+            <button type="button" class="chip-btn" data-preset="2">2 MB</button>
+            <button type="button" class="chip-btn" data-preset="1">1 MB</button>
+          </div>
+        </div>
+
+        <div class="control-block control-small">
+          <label for="custom-mb" class="control-label">Custom target (MB)</label>
+          <input
+            id="custom-mb"
+            type="number"
+            class="input"
+            min="0.05"
+            max="50"
+            step="0.1"
+            value="10"
+          />
+        </div>
+
+        <div class="control-block control-small">
+          <label for="output-format" class="control-label">Output format</label>
+          <select id="output-format" class="select">
+            <option value="original">Keep original</option>
+            <option value="image/webp">WebP (Smallest)</option>
+            <option value="image/jpeg">JPEG (Universal)</option>
+            <option value="image/png">PNG (Lossless)</option>
+          </select>
+        </div>
+
+        <div class="control-block control-small">
+          <label for="max-dim" class="control-label">Max width/height</label>
+          <select id="max-dim" class="select">
+            <option value="0">Original (auto only if needed)</option>
+            <option value="4096">4096 px (4K)</option>
+            <option value="2560">2560 px (1440p)</option>
+            <option value="1920">1920 px (1080p)</option>
+            <option value="1280">1280 px (720p)</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="comp-dropzone" class="dropzone mt-4" tabindex="0" role="button" aria-label="Upload images to compress">
+        <input
+          id="comp-input"
+          class="dropzone-input"
+          type="file"
+          accept="image/png,image/jpeg,image/webp"
+          multiple
+        />
+        <div class="dropzone-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="17 8 12 3 7 8" />
+            <line x1="12" x2="12" y1="3" y2="15" />
+          </svg>
+        </div>
+        <p class="dropzone-title">Drop PNG, JPG, or WebP images here</p>
+        <p class="dropzone-sub">or tap to choose files · processed 100% locally in your browser</p>
+        <div class="dropzone-actions">
+          <span class="btn btn-primary btn-sm">Choose Images</span>
+        </div>
+      </div>
+
+      <div id="comp-toolbar" class="results-toolbar hidden">
+        <div class="toolbar-summary" id="comp-summary"></div>
+        <div class="toolbar-actions">
+          <button type="button" id="comp-recompress" class="btn btn-secondary btn-sm">
+            Re-compress with new settings
+          </button>
+          <button type="button" id="comp-clear" class="btn btn-danger-ghost btn-sm">
+            Clear all
+          </button>
+        </div>
+      </div>
+
+      <div id="comp-list" class="result-list" aria-live="polite"></div>
+    </section>
+
+    <AdSlot variant="leaderboard" label="Below-Tool Banner" slotId="COMPRESS-MID-BANNER" />
+
+    <SeoFaq
+      toolName="Discord Image Compressor"
+      howToTitle="How to compress an image under 10 MB for Discord"
+      steps={steps}
+      faqs={faqs}
+    />
+
+    <RelatedTools excludeSlug="discord-image-compressor" />
+  </div>
+
+  <dialog id="preview-dialog" class="preview-dialog">
+    <div class="preview-dialog-head">
+      <div>
+        <strong id="preview-title">Preview</strong>
+        <span id="preview-meta" class="muted" style="font-size: 0.84rem; margin-left: 8px;"></span>
+      </div>
+      <button type="button" id="preview-close" class="btn btn-secondary btn-sm">Close</button>
+    </div>
+    <div class="preview-toggle-bar">
+      <button type="button" id="preview-btn-after" class="chip-btn active">Compressed</button>
+      <button type="button" id="preview-btn-before" class="chip-btn">Original</button>
+    </div>
+    <div class="preview-stage checker-bg">
+      <img id="preview-img" alt="Image compression preview" />
+    </div>
+  </dialog>
+</BaseLayout>
+
+<style>
+  .controls-grid {
+    display: grid;
+    grid-template-columns: 1.8fr 0.8fr 1fr 1.1fr;
+    gap: 16px;
+    align-items: end;
+  }
+
+  @media (max-width: 960px) {
+    .controls-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+    .control-block:first-child {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .controls-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .results-toolbar {
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .toolbar-summary {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    font-weight: 600;
+  }
+
+  .toolbar-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .result-list {
+    margin-top: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  :global(.comp-item) {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface-muted);
+    padding: 14px;
+    display: grid;
+    grid-template-columns: 76px 1fr auto;
+    gap: 14px;
+    align-items: center;
+  }
+
+  @media (max-width: 680px) {
+    :global(.comp-item) {
+      grid-template-columns: 60px 1fr;
+    }
+    :global(.comp-item-actions) {
+      grid-column: 1 / -1;
+      justify-content: flex-start;
+    }
+  }
+
+  :global(.comp-thumb) {
+    width: 76px;
+    height: 76px;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    padding: 0;
+    background: transparent;
+  }
+
+  @media (max-width: 680px) {
+    :global(.comp-thumb) {
+      width: 60px;
+      height: 60px;
+    }
+  }
+
+  :global(.comp-thumb img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  :global(.comp-info) {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  :global(.comp-name) {
+    font-weight: 700;
+    font-size: 0.94rem;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  :global(.comp-stats) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.84rem;
+    color: var(--text-secondary);
+  }
+
+  :global(.comp-arrow) {
+    color: var(--text-muted);
+  }
+
+  :global(.comp-item-actions) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    justify-content: flex-end;
+  }
+
+  .preview-dialog {
+    width: min(92vw, 880px);
+    max-height: 90vh;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    color: var(--text);
+    padding: 18px;
+    box-shadow: var(--shadow-lg);
+  }
+
+  .preview-dialog::backdrop {
+    background: rgba(15, 23, 42, 0.72);
+    backdrop-filter: blur(4px);
+  }
+
+  .preview-dialog-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .preview-toggle-bar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .preview-stage {
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    max-height: 65vh;
+    overflow: auto;
+    padding: 12px;
+  }
+
+  .preview-stage img {
+    max-width: 100%;
+    max-height: 60vh;
+    object-fit: contain;
+    border-radius: 6px;
+  }
+</style>
+
+<script>
+  import imageCompression from 'browser-image-compression';
+
+  interface Item {
+    id: string;
+    file: File;
+    origUrl: string;
+    origW: number;
+    origH: number;
+    outBlob: Blob | null;
+    outUrl: string | null;
+    outW: number;
+    outH: number;
+    outMime: string;
+    progress: number;
+    status: 'processing' | 'done' | 'error';
+    error?: string;
+    targetMB: number;
+    tipWebp?: boolean;
+  }
+
+  const items: Item[] = [];
+  let previewItem: Item | null = null;
+  let previewMode: 'after' | 'before' = 'after';
+
+  const dropzone = document.getElementById('comp-dropzone') as HTMLDivElement;
+  const fileInput = document.getElementById('comp-input') as HTMLInputElement;
+  const customMbInput = document.getElementById('custom-mb') as HTMLInputElement;
+  const formatSelect = document.getElementById('output-format') as HTMLSelectElement;
+  const maxDimSelect = document.getElementById('max-dim') as HTMLSelectElement;
+  const presetBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-preset]'));
+  const toolbar = document.getElementById('comp-toolbar') as HTMLDivElement;
+  const summaryEl = document.getElementById('comp-summary') as HTMLDivElement;
+  const listEl = document.getElementById('comp-list') as HTMLDivElement;
+  const recompressBtn = document.getElementById('comp-recompress') as HTMLButtonElement;
+  const clearBtn = document.getElementById('comp-clear') as HTMLButtonElement;
+
+  const dialog = document.getElementById('preview-dialog') as HTMLDialogElement;
+  const previewTitle = document.getElementById('preview-title') as HTMLElement;
+  const previewMeta = document.getElementById('preview-meta') as HTMLElement;
+  const previewImg = document.getElementById('preview-img') as HTMLImageElement;
+  const previewClose = document.getElementById('preview-close') as HTMLButtonElement;
+  const previewBefore = document.getElementById('preview-btn-before') as HTMLButtonElement;
+  const previewAfter = document.getElementById('preview-btn-after') as HTMLButtonElement;
+
+  function formatBytes(bytes: number): string {
+    if (bytes === 0) return '0 B';
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+  }
+
+  function extForMime(mime: string, fallbackName: string): string {
+    if (mime === 'image/webp') return 'webp';
+    if (mime === 'image/jpeg') return 'jpg';
+    if (mime === 'image/png') return 'png';
+    const match = fallbackName.match(/\.([a-zA-Z0-9]+)$/);
+    return match ? match[1].toLowerCase() : 'jpg';
+  }
+
+  function getDimensions(url: string): Promise<{ w: number; h: number }> {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => resolve({ w: img.naturalWidth, h: img.naturalHeight });
+      img.onerror = () => resolve({ w: 0, h: 0 });
+      img.src = url;
+    });
+  }
+
+  function getTargetMB(): number {
+    const raw = parseFloat(customMbInput.value);
+    if (!Number.isFinite(raw) || raw < 0.05) return 10;
+    return Math.min(50, raw);
+  }
+
+  function syncPresetChips() {
+    const val = parseFloat(customMbInput.value);
+    presetBtns.forEach((btn) => {
+      const p = parseFloat(btn.dataset.preset || '0');
+      btn.classList.toggle('active', Math.abs(p - val) < 0.001);
+    });
+  }
+
+  presetBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      customMbInput.value = btn.dataset.preset || '10';
+      syncPresetChips();
+    });
+  });
+
+  customMbInput.addEventListener('input', syncPresetChips);
+
+  function renderSummary() {
+    if (items.length === 0) {
+      toolbar.classList.add('hidden');
+      return;
+    }
+    toolbar.classList.remove('hidden');
+    const done = items.filter((i) => i.status === 'done' && i.outBlob);
+    const totalOrig = done.reduce((acc, i) => acc + i.file.size, 0);
+    const totalOut = done.reduce((acc, i) => acc + (i.outBlob?.size || 0), 0);
+    if (done.length === 0) {
+      summaryEl.textContent = `Processing ${items.length} image${items.length > 1 ? 's' : ''}…`;
+    } else {
+      const pct = totalOrig > 0 ? Math.round(((totalOrig - totalOut) / totalOrig) * 100) : 0;
+      const savedText = pct >= 0 ? `${pct}% smaller` : `${Math.abs(pct)}% larger`;
+      summaryEl.textContent = `${done.length}/${items.length} ready · ${formatBytes(totalOrig)} → ${formatBytes(totalOut)} (${savedText})`;
+    }
+  }
+
+  function renderItem(item: Item) {
+    let el = document.getElementById(`comp-row-${item.id}`);
+    if (!el) {
+      el = document.createElement('div');
+      el.id = `comp-row-${item.id}`;
+      el.className = 'comp-item';
+      listEl.prepend(el);
+    }
+
+    const thumbUrl = item.outUrl || item.origUrl;
+    const origSize = formatBytes(item.file.size);
+    const targetBytes = item.targetMB * 1000 * 1000;
+
+    if (item.status === 'processing') {
+      el.innerHTML = `
+        <button type="button" class="comp-thumb" disabled aria-label="Processing thumbnail">
+          <img src="${item.origUrl}" alt="" />
+        </button>
+        <div class="comp-info">
+          <div class="comp-name" title="${escapeHtml(item.file.name)}">${escapeHtml(item.file.name)}</div>
+          <div class="comp-stats">
+            <span>${origSize}</span>
+            <span class="pill pill-indigo">Compressing ${Math.round(item.progress)}%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" style="width: ${Math.max(4, Math.min(100, item.progress))}%"></div>
+          </div>
+        </div>
+        <div class="comp-item-actions"></div>
+      `;
+      return;
+    }
+
+    if (item.status === 'error' || !item.outBlob) {
+      el.innerHTML = `
+        <div class="comp-thumb checker-bg"><img src="${item.origUrl}" alt="" /></div>
+        <div class="comp-info">
+          <div class="comp-name" title="${escapeHtml(item.file.name)}">${escapeHtml(item.file.name)}</div>
+          <div class="alert alert-error" style="padding: 6px 10px;">${escapeHtml(item.error || 'Could not compress image.')}</div>
+        </div>
+        <div class="comp-item-actions">
+          <button type="button" class="btn btn-ghost btn-sm" data-remove="${item.id}">Remove</button>
+        </div>
+      `;
+      el.querySelector('[data-remove]')?.addEventListener('click', () => removeItem(item.id));
+      return;
+    }
+
+    const outSize = formatBytes(item.outBlob.size);
+    const savedPct = Math.round(((item.file.size - item.outBlob.size) / item.file.size) * 100);
+    const underTarget = item.outBlob.size <= targetBytes;
+    const savedBadge =
+      savedPct > 0
+        ? `<span class="pill pill-emerald">-${savedPct}%</span>`
+        : savedPct < 0
+          ? `<span class="pill pill-amber">+${Math.abs(savedPct)}%</span>`
+          : `<span class="pill">Same size</span>`;
+    const targetBadge = underTarget
+      ? `<span class="pill pill-emerald">Under ${item.targetMB} MB ✓</span>`
+      : `<span class="pill pill-amber">Over ${item.targetMB} MB</span>`;
+    const dimText =
+      item.origW && item.outW
+        ? `${item.origW}×${item.origH} → ${item.outW}×${item.outH}`
+        : '';
+    const formatShort = extForMime(item.outMime, item.file.name).toUpperCase();
+
+    el.innerHTML = `
+      <button type="button" class="comp-thumb checker-bg" data-preview="${item.id}" title="Click to compare original vs compressed">
+        <img src="${thumbUrl}" alt="Compressed preview of ${escapeHtml(item.file.name)}" />
+      </button>
+      <div class="comp-info">
+        <div class="comp-name" title="${escapeHtml(item.file.name)}">${escapeHtml(item.file.name)}</div>
+        <div class="comp-stats">
+          <span>${origSize}</span>
+          <span class="comp-arrow">→</span>
+          <strong style="color: var(--text);">${outSize}</strong>
+          ${savedBadge}
+          ${targetBadge}
+          <span class="pill">${formatShort}</span>
+          ${dimText ? `<span class="muted">${dimText}</span>` : ''}
+        </div>
+        ${
+          item.tipWebp
+            ? `<div style="font-size: 0.8rem; color: var(--amber);">Tip: PNG is lossless. Try switching output format to <strong>WebP</strong> or <strong>JPEG</strong> and click Re-compress for much smaller size.</div>`
+            : ''
+        }
+      </div>
+      <div class="comp-item-actions">
+        <button type="button" class="btn btn-secondary btn-sm" data-preview="${item.id}">Compare</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-copy="${item.id}">Copy</button>
+        <button type="button" class="btn btn-primary btn-sm" data-download="${item.id}">Download</button>
+        <button type="button" class="btn btn-ghost btn-sm" data-remove="${item.id}" aria-label="Remove">✕</button>
+      </div>
+    `;
+
+    el.querySelectorAll('[data-preview]').forEach((b) =>
+      b.addEventListener('click', () => openPreview(item))
+    );
+    el.querySelector('[data-download]')?.addEventListener('click', () => downloadItem(item));
+    el.querySelector('[data-copy]')?.addEventListener('click', () => copyItem(item));
+    el.querySelector('[data-remove]')?.addEventListener('click', () => removeItem(item.id));
+  }
+
+  function escapeHtml(str: string): string {
+    return str.replace(/[&<>"']/g, (c) =>
+      ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] || c)
+    );
+  }
+
+  function openPreview(item: Item) {
+    previewItem = item;
+    previewMode = 'after';
+    syncPreviewDialog();
+    dialog.showModal();
+  }
+
+  function syncPreviewDialog() {
+    if (!previewItem) return;
+    const isAfter = previewMode === 'after';
+    previewBtnState();
+    previewTitle.textContent = previewItem.file.name;
+    if (isAfter && previewItem.outUrl && previewItem.outBlob) {
+      previewImg.src = previewItem.outUrl;
+      previewMeta.textContent = `Compressed · ${formatBytes(previewItem.outBlob.size)} (${previewItem.outW}×${previewItem.outH})`;
+    } else {
+      previewImg.src = previewItem.origUrl;
+      previewMeta.textContent = `Original · ${formatBytes(previewItem.file.size)} (${previewItem.origW}×${previewItem.origH})`;
+    }
+  }
+
+  function previewBtnState() {
+    previewAfter.classList.toggle('active', previewMode === 'after');
+    previewBefore.classList.toggle('active', previewMode === 'before');
+  }
+
+  previewAfter.addEventListener('click', () => {
+    previewMode = 'after';
+    syncPreviewDialog();
+  });
+  previewBefore.addEventListener('click', () => {
+    previewMode = 'before';
+    syncPreviewDialog();
+  });
+  previewClose.addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', (e) => {
+    if (e.target === dialog) dialog.close();
+  });
+
+  function downloadItem(item: Item) {
+    if (!item.outUrl || !item.outBlob) return;
+    const base = item.file.name.replace(/\.[^.]+$/, '');
+    const ext = extForMime(item.outMime, item.file.name);
+    const a = document.createElement('a');
+    a.href = item.outUrl;
+    a.download = `${base}-compressed-${item.targetMB}mb.${ext}`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
+
+  async function copyItem(item: Item) {
+    if (!item.outBlob) return;
+    try {
+      let pngBlob: Blob = item.outBlob;
+      if (item.outMime !== 'image/png') {
+        const bitmap = await createImageBitmap(item.outBlob);
+        const canvas = document.createElement('canvas');
+        canvas.width = bitmap.width;
+        canvas.height = bitmap.height;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) throw new Error('Canvas unavailable');
+        ctx.drawImage(bitmap, 0, 0);
+        bitmap.close();
+        pngBlob = await new Promise<Blob>((resolve, reject) =>
+          canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Blob failed'))), 'image/png')
+        );
+      }
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': pngBlob })]);
+      (window as unknown as { qltToast: (m: string) => void }).qltToast('Image copied! Ready to paste in Discord.');
+    } catch {
+      (window as unknown as { qltToast: (m: string) => void }).qltToast('Clipboard copy unavailable in this browser — use Download.');
+    }
+  }
+
+  function removeItem(id: string) {
+    const idx = items.findIndex((i) => i.id === id);
+    if (idx === -1) return;
+    const item = items[idx];
+    URL.revokeObjectURL(item.origUrl);
+    if (item.outUrl) URL.revokeObjectURL(item.outUrl);
+    items.splice(idx, 1);
+    document.getElementById(`comp-row-${id}`)?.remove();
+    renderSummary();
+  }
+
+  clearBtn.addEventListener('click', () => {
+    items.forEach((i) => {
+      URL.revokeObjectURL(i.origUrl);
+      if (i.outUrl) URL.revokeObjectURL(i.outUrl);
+    });
+    items.length = 0;
+    listEl.innerHTML = '';
+    fileInput.value = '';
+    renderSummary();
+  });
+
+  async function compressOne(item: Item) {
+    const targetMB = getTargetMB();
+    item.targetMB = targetMB;
+    item.status = 'processing';
+    item.progress = 5;
+    item.tipWebp = false;
+    if (item.outUrl) {
+      URL.revokeObjectURL(item.outUrl);
+      item.outUrl = null;
+    }
+    item.outBlob = null;
+    renderItem(item);
+    renderSummary();
+
+    const selectedFmt = formatSelect.value;
+    const targetMime = selectedFmt === 'original' ? item.file.type || 'image/jpeg' : selectedFmt;
+    const maxDim = parseInt(maxDimSelect.value, 10) || 0;
+
+    // Aim ~5% below target MB so outputs reliably clear both decimal MB and binary MiB limits.
+    const safeMaxMB = Math.max(0.04, targetMB * 0.95);
+
+    const options: Parameters<typeof imageCompression>[1] = {
+      maxSizeMB: safeMaxMB,
+      useWebWorker: true,
+      fileType: targetMime,
+      initialQuality: 0.92,
+      alwaysKeepResolution: maxDim === 0,
+      maxWidthOrHeight: maxDim > 0 ? maxDim : undefined,
+      onProgress: (p) => {
+        item.progress = Math.max(item.progress, p);
+        renderItem(item);
+      },
+    };
+
+    try {
+      // Skip re-encoding only when format matches, no resize requested, and already under target.
+      const sameFmt = targetMime === item.file.type;
+      const withinDim = maxDim === 0 || Math.max(item.origW, item.origH) <= maxDim;
+      const withinSize = item.file.size <= safeMaxMB * 1024 * 1024;
+      let resultBlob: Blob;
+
+      if (sameFmt && withinDim && withinSize) {
+        resultBlob = item.file;
+      } else {
+        try {
+          resultBlob = await imageCompression(item.file, options);
+        } catch {
+          resultBlob = await imageCompression(item.file, { ...options, useWebWorker: false });
+        }
+
+        // If lossless PNG or alwaysKeepResolution couldn't fit under target, retry allowing resize
+        if (resultBlob.size > targetMB * 1000 * 1000 && maxDim === 0) {
+          const retryOpts = { ...options, alwaysKeepResolution: false };
+          try {
+            resultBlob = await imageCompression(item.file, retryOpts);
+          } catch {
+            resultBlob = await imageCompression(item.file, { ...retryOpts, useWebWorker: false });
+          }
+        }
+      }
+
+      const outUrl = URL.createObjectURL(resultBlob);
+      const dims = await getDimensions(outUrl);
+
+      item.outBlob = resultBlob;
+      item.outUrl = outUrl;
+      item.outW = dims.w;
+      item.outH = dims.h;
+      item.outMime = resultBlob.type || targetMime;
+      item.progress = 100;
+      item.status = 'done';
+      item.tipWebp =
+        item.outMime === 'image/png' && resultBlob.size > targetMB * 1000 * 1000;
+    } catch (err) {
+      item.status = 'error';
+      item.error = err instanceof Error ? err.message : 'Compression failed.';
+    }
+
+    renderItem(item);
+    renderSummary();
+  }
+
+  async function handleFiles(fileList: FileList | null) {
+    if (!fileList || fileList.length === 0) return;
+    const valid = Array.from(fileList).filter((f) =>
+      ['image/png', 'image/jpeg', 'image/webp'].includes(f.type) ||
+      /\.(png|jpe?g|webp)$/i.test(f.name)
+    );
+    if (valid.length === 0) {
+      (window as unknown as { qltToast: (m: string) => void }).qltToast('Please select PNG, JPG, or WebP images.');
+      return;
+    }
+
+    const newItems: Item[] = [];
+    for (const file of valid) {
+      const origUrl = URL.createObjectURL(file);
+      const dims = await getDimensions(origUrl);
+      const item: Item = {
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        file,
+        origUrl,
+        origW: dims.w,
+        origH: dims.h,
+        outBlob: null,
+        outUrl: null,
+        outW: 0,
+        outH: 0,
+        outMime: file.type,
+        progress: 0,
+        status: 'processing',
+        targetMB: getTargetMB(),
+      };
+      items.push(item);
+      newItems.push(item);
+      renderItem(item);
+    }
+    renderSummary();
+
+    for (const item of newItems) {
+      await compressOne(item);
+    }
+  }
+
+  recompressBtn.addEventListener('click', async () => {
+    for (const item of items) {
+      await compressOne(item);
+    }
+    (window as unknown as { qltToast: (m: string) => void }).qltToast('Re-compressed all images!');
+  });
+
+  dropzone.addEventListener('click', () => fileInput.click());
+  dropzone.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      fileInput.click();
+    }
+  });
+  fileInput.addEventListener('change', () => {
+    handleFiles(fileInput.files);
+    fileInput.value = '';
+  });
+
+  ['dragenter', 'dragover'].forEach((evt) => {
+    dropzone.addEventListener(evt, (e) => {
+      e.preventDefault();
+      dropzone.classList.add('dragover');
+    });
+  });
+  ['dragleave', 'drop'].forEach((evt) => {
+    dropzone.addEventListener(evt, (e) => {
+      e.preventDefault();
+      dropzone.classList.remove('dragover');
+    });
+  });
+  dropzone.addEventListener('drop', (e) => {
+    handleFiles(e.dataTransfer?.files || null);
+  });
+</script>

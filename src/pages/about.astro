@@ -1,0 +1,75 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE, TOOLS } from '../data/tools';
+---
+
+<BaseLayout
+  title="About"
+  description={`Learn about ${SITE.name} — free, fast, 100% client-side browser utilities built for everyday creators and privacy-conscious users.`}
+  canonicalPath="/about"
+>
+  <article class="prose-page">
+    <div class="container container-prose">
+      <div class="prose-header">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="/">Home</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">About</span>
+        </nav>
+        <h1>About QuickLocalTools</h1>
+        <p>
+          Everyday image and creator utilities that respect your privacy, load fast, and run right
+          inside your browser.
+        </p>
+      </div>
+
+      <div class="prose">
+        <p>
+          Most “free” online converters ask you to upload personal screenshots, artwork, or client
+          files to a stranger’s server — then make you sit through queues, sign-up prompts, or
+          watermarks. <strong>QuickLocalTools</strong> takes the opposite approach: modern browsers
+          are more than powerful enough to do this work locally on your own device.
+        </p>
+
+        <h2>How it works</h2>
+        <ul>
+          <li>
+            <strong>Zero uploads:</strong> Every tool runs 100% client-side using standard Web APIs
+            like HTML5 Canvas, Blobs, and Web Workers.
+          </li>
+          <li>
+            <strong>Fast static site:</strong> Built with Astro as a lightweight static website, so
+            pages load almost instantly on both desktop and mobile.
+          </li>
+          <li>
+            <strong>Honest &amp; accessible:</strong> Clear controls, dark/light mode support, no
+            dark patterns, and no forced accounts.
+          </li>
+        </ul>
+
+        <h2>What’s available today</h2>
+        <ul>
+          {TOOLS.map((tool) => (
+            <li>
+              <a href={tool.href}><strong>{tool.title}</strong></a> — {tool.tagline}
+            </li>
+          ))}
+        </ul>
+
+        <h2>What keeps it free</h2>
+        <p>
+          QuickLocalTools is kept free through lightweight, clearly labeled ad slots rather than
+          charging subscriptions or collecting your files. You can always read how we handle data on
+          our <a href="/privacy">Privacy Policy</a> page.
+        </p>
+
+        <h2>Have a tool idea?</h2>
+        <p>
+          We’re adding more practical, local-first utilities over time. If there’s a repetitive file
+          or creator task you wish worked offline in a browser tab, reach out on our{' '}
+          <a href="/contact">Contact page</a>.
+        </p>
+      </div>
+    </div>
+  </article>
+</BaseLayout>

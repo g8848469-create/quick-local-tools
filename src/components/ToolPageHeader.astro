@@ -1,0 +1,34 @@
+---
+interface Props {
+  title: string;
+  subtitle: string;
+  badge?: string;
+  badgeColor?: 'indigo' | 'emerald' | 'rose' | 'amber';
+  breadcrumbLabel: string;
+}
+
+const {
+  title,
+  subtitle,
+  badge,
+  badgeColor = 'indigo',
+  breadcrumbLabel,
+} = Astro.props;
+---
+
+<div class="tool-header">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">{breadcrumbLabel}</span>
+  </nav>
+  <div class="tool-header-top">
+    <span class="pill pill-emerald">
+      <span class="pulse-dot" aria-hidden="true"></span>
+      100% Local · No Uploads
+    </span>
+    {badge && <span class:list={['pill', `pill-${badgeColor}`]}>{badge}</span>}
+  </div>
+  <h1>{title}</h1>
+  <p>{subtitle}</p>
+</div>
